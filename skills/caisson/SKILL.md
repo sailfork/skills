@@ -62,7 +62,11 @@ request below it, so its own pull request stacks on that one.
    `restore` it (take theirs) or write it again. Prefer `lsp-rename` and `ast-rewrite` for mechanical changes: the
    ledger records them as verified operations, so a reviewer reads only your hand edits, a rename-only pull request
    can need fewer approvals, and its risk score drops.
-5. **Verify in one call per pass.** Every edit answers with its diff, so never read the file back. Run tests on your
+5. **Verify in one call per pass.** Every edit answers with its diff, so never read the file back. After editing, run
+   `sf cs check ID` (MCP `caisson_check`) once: it formats the changed files and saves the result, then runs the
+   repository's `[check]` and `[lint]` commands on the crates and packages you touched, and answers one result per
+   command with every error. Fix them all, then test once; never chain `cargo fmt`, `cargo clippy` and the tests as
+   separate `sf cs test` calls, which shows one lint per run. Run tests on your
    edits with `sf cs test ID -- '<cmd>'`: it runs in your machine on the caisson, in the image and size the
    repository's `.sailfork/workspace.toml` sets, and there is nothing to keep or stop. Give the fix as `--changes FILE`
    (MCP `changes`) in the same call so each fix-and-test pass is one call. A nonzero exit is the test result, not a
