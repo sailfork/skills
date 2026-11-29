@@ -29,7 +29,8 @@ request below it, so its own pull request stacks on that one.
    its branch, or wait for it to land, instead of racing it to main. Once open, `sf cs intend ID NAME...` (up to 50
    symbols: `name`, `Container::name` or `path:name`; a short or common name needs the path) tells later sessions
    what you are about to change and names live work already on them. It refuses nothing; each call replaces the set
-   and an empty one withdraws it. Done when you can name the files you will change and nothing in flight holds them.
+   and an empty one withdraws it; over MCP, `caisson.intend` does the same. Done when you can name the files you will
+   change and nothing in flight holds them.
 2. **Open with the narrowest scope**, or reuse an id the task gives: `sf cs open --title "..." --scope src/api/`
    (a folder ends in `/`, `--scope ""` is the whole repository). The answer includes the owner's path rules: `never`
    paths refuse writes, `ask` paths hold each write for a person (`sf cs policy -R OWNER/REPO` shows them before
@@ -44,16 +45,20 @@ request below it, so its own pull request stacks on that one.
 3. **Read only what you change.** Find files by glob, code by grep or `sf cs refs` for a symbol, then read a line range
    (numbered when you edit by line). By structure instead of text: `sf cs symbols ID QUERY` finds definitions,
    `sf cs ast-grep ID PATTERN --lang rust` matches syntax, and `sf cs lsp ID definition|references|hover|diagnostics
-   path:line:col` asks the language server (it runs on a Drydock machine and needs the `sandbox` scope).
+   path:line:col` asks the language server (it runs on a Drydock machine and needs the `sandbox` scope). Read several
+   files in one `caisson_read` with `paths` (up to 100), never one call per file. A file you already read is unchanged
+   unless you edited it, and an edit's answer carries its diff, so do not read it back. For a symbol, use
+   `caisson_code.symbol_refs` or `caisson_code.symbols` before a grep loop.
 4. **Change with the smallest tool.** One region: an edit (exact text, regex, insert after a line). Several regions or
    files: one batch or a unified diff (`sf cs apply ID --patch fix.patch`), all or nothing. New file or rewrite: a
    write. Rename: `mv`; take back: `restore`. Across many files by syntax: `ast-rewrite`; a symbol rename:
    `lsp-rename`; a sed/awk/grep script with no build: `sf cs bash ID '<script>'`. Dry-run anything that spans files or
-   uses a regex. Write an `ask` path alone, outside any batch: it comes back held (202, CLI exit 11), not failed;
-   carry on and tell the user; `sailfork wait caisson ID --state editing` returns once a person decides. Two
-   approaches worth comparing: `sf cs fork ID`, then ship one with `--stop-forks`. Local files to add (a fixture, a
-   generated asset): `sf cs put ID PATHS --to PREFIX` uploads them, skipping unchanged ones. Someone pushed to your
-   branch: the next write or commit adopts those commits; a path both changed makes the commit 409 with the paths, so
+   uses a regex. After a mistaken write, `sailfork undo` (24 hours) beats rewriting by hand. Write an `ask` path
+   alone, outside any batch: it comes back held (202, CLI exit 11), not failed; carry on and tell the
+   user; `sailfork wait caisson ID --state editing` returns once a person decides. Two approaches worth comparing:
+   `sf cs fork ID`, then ship one with `--stop-forks`. Local files to add (a fixture, a generated asset):
+   `sf cs put ID PATHS --to PREFIX` uploads them, skipping unchanged ones. Someone pushed to your branch:
+   the next write or commit adopts those commits; a path both changed makes the commit 409 with the paths, so
    `restore` it (take theirs) or write it again. Prefer `lsp-rename` and `ast-rewrite` for mechanical changes: the
    ledger records them as verified operations, so a reviewer reads only your hand edits, a rename-only pull request
    can need fewer approvals, and its risk score drops.

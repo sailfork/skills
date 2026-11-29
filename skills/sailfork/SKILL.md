@@ -19,7 +19,9 @@ what `--help` does not say.
   `sailfork wait pr N --checks|--review|--merged|--conflicts|--push`, `wait run ID`, `wait issue N --state done`,
   `wait held ID`, `wait caisson ID --state editing`, or `events --follow --pr N|--issue N --json` (resume with
   `--since CURSOR`; `events subscription create NAME` keeps the cursor across sessions). Exit 0 met, 1 failed, 12
-  timed out (run it again).
+  timed out (run it again). Over MCP use `wait` (`kind`: pr_checks, pr_merged, pr_review, run, caisson, issue, held)
+  or a subscription; never `sleep` or loop on `issue_get` or `pull_get`.
+- Keep progress in `issue.context` (state, decisions, tried, verified, next), current as you go, not in your head.
 - One `sailfork` command per call: `-R owner/repo` instead of `cd`, `--jq` instead of pipes; several independent ones
   go in one `sailfork batch` (one per line, eight at a time, not atomic). `--json` for data (a failure is one stderr
   object with `code`, `hint`, `retryable`), `--summary` to compact a view. Stuck: `sailfork doctor --json`.
