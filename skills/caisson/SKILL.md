@@ -74,7 +74,10 @@ request below it, so its own pull request stacks on that one.
    the caisson. `/work` is a git working tree on the caisson's branch, so `git log`, `blame` and `diff` work. A check
    counts toward proof only on the final code: run the tests again after the last edit. Grep for leftovers (an old
    name, a marker). Sailfork runs the Drydock hosts: a `no_host` answer means none has room right now, so run it
-   again or raise `--wait`; never set up a host or work around it.
+   again or raise `--wait`; never set up a host or work around it. Through MCP, `caisson_test` runs on the server, so a
+   dropped connection or a cancel does not end it, and a command past 4 minutes answers with a run handle: call
+   `caisson_test` again with `run` set to it (nothing else) to get the answer, `stop: true` too to cancel it, and never
+   start the command again meanwhile. A machine that fails to start is replaced up to 3 times by the tool itself.
    **A link for a person:** `sf cs preview ID` builds and starts the app in your machine and prints a link plus a
    check token (send it as `X-Sailfork-Preview-Check` to fetch the page yourself). The repository's `[preview]` table
    in `.sailfork/workspace.toml` gives `build`, `start`, `port` and `env`; `--build`, `--start`, `--port` and `--env`
