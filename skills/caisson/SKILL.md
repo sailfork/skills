@@ -89,9 +89,9 @@ request below it, so its own pull request stacks on that one.
    in one call (`sf cs commit` and `sf cs pr` are the two halves), and the `sailfork` skill takes over. Every commit
    first runs the repository's formatters (`[format]` in `.sailfork/workspace.toml`, or the detected `cargo fmt` /
    package `fmt` script) and saves what they change, then its `[check]` commands: a failing check answers 409 with
-   the command and its last 40 lines before anything is committed, so fix and ship again. Nothing else blocks: a
-   failed formatter or no machine within 10 s commits as is and says so in `formatNote`, so read it; `cargo fmt -p`
-   formats the whole package. `--no-format` and `--no-check` (MCP `format: false`, `check: false`) skip them. The
+   the command and its last 40 lines before anything is committed, so fix and ship again. So does no machine with
+   room within 60 s: wait and ship again. A formatter that exits non-zero commits as is and says so in `formatNote`,
+   so read it; `cargo fmt -p` formats the whole package. `--no-format` and `--no-check` (MCP `format: false`, `check: false`) skip them. The
    server signs the commit (you stay author; keep its `Sailfork-*` trailers) and applies the branch's push rules
    (secrets, blocked paths, file size). `ship` is safe to repeat after a timeout: it reuses the open pull request, so
    never open one by hand. A write still held blocks the merge until a person decides. Done when you have given the
