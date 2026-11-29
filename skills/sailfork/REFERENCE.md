@@ -194,45 +194,47 @@ those.
 
 ## MCP toolsets
 
-`sailfork mcp` serves `core` (the working loop) unless given `--toolsets core,caissons,issues,pulls,ci,repos,drydock,
-context` or `all`; `--read-only` drops every tool that changes something. A tool's toolset is the first word of its
-name (`sandbox_` is `drydock`, an unknown word `context`). Outside `core`:
+The working loop has its own tools: `caisson_open`, `caisson_read`, `caisson_grep`, `caisson_edit`, `caisson_test`,
+`caisson_ship`, `repo_read`, `search_code`, `issue_get`, `pull_diff`, `pull_checks`, `pull_feedback`, `ci_logs`,
+`ci_failures`, `wait`, `batch`, `undo`, `doctor`. Everything else is one tool
+per noun that takes an `action`, written `tool.action` here: `issue` (`issue.next`, `issue.claim`, `issue.comment`,
+...), `caisson` (`list`, `status`, `diff`, `commit`, `create_pull`, `stop`, `fork`, `review`, ...), `caisson_code`
+(`glob`, `tree`, `symbols`, `symbol_refs`, `ast_grep`, `lsp`), `caisson_change` (`write`, `batch`, `patch`, `delete`,
+`bash`, `ast_rewrite`, `lsp_rename`), `pull`, `ci`, `repo`, `label`, `milestone`, `sandbox`, `inflight`, `feed`,
+`held` (held requests and the inbox) and `account`. Each grouped tool's description lists its actions. The old one-tool-per-action names
+(`issue_close`, `pull_merge`) still answer when called directly or inside `batch`, but are no longer listed.
 
-- `drydock`: every `sandbox_*` tool.
-- `caissons`: `caisson_preview`, `caisson_fork`, `caisson_intend`, `caisson_status`, `caisson_symbols`,
-  `caisson_symbol_refs`, `caisson_lsp*`, `caisson_ast_grep`, `caisson_ast_rewrite`, `caisson_delete`.
-- `pulls`: `pull_review`, `pull_revert`, `pull_conflicts`, `pull_resolve_conflicts`, `pull_stack`, `pull_ledger`,
-  `pull_github`, `pull_github_send`.
-- `ci`: `ci_rerun`, `ci_dispatch`, `ci_cancel`, `ci_artifacts`, `check_run_create`, `check_run_update`.
-- `context`: `inbox`, `inbox_mark_read`, `events`, `event_subscription_*`, `held_mine`, `held_org`, `inflight_*`,
-  `merge_queue`, `changelog`.
-- `issues`, `repos`: `issue_react`, `issue_attach*`, `issue_comment_update|delete`, `issue_create_batch`,
-  `repo_note_*`, `repo_purge`, `commit_ledger`, `commit_attestation`.
+`sailfork mcp` serves `core` (the working loop) unless given `--toolsets core,caissons,issues,pulls,ci,repos,drydock,
+context` or `all`; `--read-only` drops every action that changes something. A grouped tool offers only the actions
+the toolsets serve. Outside `core`: every `sandbox` action (`drydock`); `inflight`, `feed` and `held` (`context`);
+the caisson preview, fork, intend, status, symbol, LSP, AST and delete actions; pull review, revert, conflicts, stack,
+ledger and GitHub actions; ci rerun, dispatch, cancel, artifacts and check runs; issue react, attach, comment edits and
+batch create; repo notes, purge, commit ledger and attestation, merge queue and changelog.
 
 CLI only: `env`, `mirror`, `release`, `org`, `migrate`, `token`, `key`, `usage`, `auth`, `ci secret`, `ci caches`,
 `sandbox settings`, `sandbox secret`, `repo edit|fork|access|restore`, `branch`.
 
 ## CLI and MCP names
 
-An MCP tool takes the same fields as its command's flags.
+An MCP tool or action takes the same fields as its command's flags.
 
 | MCP tool | CLI |
 | --- | --- |
-| `work_context` | `brief N` |
-| `issue_next`, `issue_get`, `issue_list`, `issue_create`, `issue_update`, `issue_close` | `issue next`, `issue view`, `issue list`, `issue create`, `issue edit`, `issue close` |
-| `issue_claim`, `issue_release`, `issue_start`, `issue_ship` | `issue claim`, `issue release`, `issue start`, `issue ship` |
-| `issue_comment`, `issue_context`, `issue_related` | `issue comment`, `issue context`, `issue related` |
-| `issue_ask`, `issue_answer`, `issue_unask` | `issue ask`, `issue answer`, `issue unask` |
-| `label_list`, `label_create`, `label_update`, `label_delete` | `label list`, `label create`, `label edit`, `label delete` |
-| `milestone_list`, `milestone_create`, `milestone_update`, `milestone_delete` | `milestone list`, `milestone create`, `milestone edit`, `milestone delete` |
-| `pull_list`, `pull_get`, `pull_diff`, `pull_checks` | `pr list`, `pr view`, `pr diff`, `pr checks` |
-| `pull_create`, `pull_update`, `pull_comment`, `pull_feedback`, `pull_resolve`, `pull_merge` | `pr create`, `pr edit`, `pr comment`, `pr feedback`, `pr thread resolve`, `pr merge` |
-| `ci_runs`, `ci_failures`, `ci_logs` | `ci list`, `ci failures`, `ci logs` |
-| `search_code`, `search_symbols`, `symbol_refs`, `search_issues` | `search code`, `search symbols`, `repo refs`, `search issues` / `search prs` |
-| `repo_list`, `repo_get`, `repo_create`, `repo_tree`, `repo_glob`, `repo_read`, `repo_log` | `repo list`, `repo view`, `repo create`, `repo tree`, `repo find`, `repo cat`, `repo log` |
-| `commit_get`, `commit_pulls` | `commit view`, `commit prs` |
-| `github_pull_settings`, `github_pull_settings_update` | `mirror pulls view`, `mirror pulls edit` |
-| `submit_feedback`, `doctor`, `undo`, `wait`, `batch` | `feedback`, `doctor`, `undo`, `wait`, `batch --file` |
+| `account.work_context` | `brief N` |
+| `issue.next`, `issue_get`, `issue.list`, `issue.create`, `issue.update`, `issue.close` | `issue next`, `issue view`, `issue list`, `issue create`, `issue edit`, `issue close` |
+| `issue.claim`, `issue.release`, `issue.start`, `issue.ship` | `issue claim`, `issue release`, `issue start`, `issue ship` |
+| `issue.comment`, `issue.context`, `issue.related` | `issue comment`, `issue context`, `issue related` |
+| `issue.ask`, `issue.answer`, `issue.unask` | `issue ask`, `issue answer`, `issue unask` |
+| `label.list`, `label.create`, `label.update`, `label.delete` | `label list`, `label create`, `label edit`, `label delete` |
+| `milestone.list`, `milestone.create`, `milestone.update`, `milestone.delete` | `milestone list`, `milestone create`, `milestone edit`, `milestone delete` |
+| `pull.list`, `pull.get`, `pull_diff`, `pull_checks` | `pr list`, `pr view`, `pr diff`, `pr checks` |
+| `pull.create`, `pull.update`, `pull.comment`, `pull_feedback`, `pull.resolve`, `pull.merge` | `pr create`, `pr edit`, `pr comment`, `pr feedback`, `pr thread resolve`, `pr merge` |
+| `ci.runs`, `ci_failures`, `ci_logs` | `ci list`, `ci failures`, `ci logs` |
+| `search_code`, `repo.symbols`, `repo.symbol_refs`, `issue.search` | `search code`, `search symbols`, `repo refs`, `search issues` / `search prs` |
+| `repo.list`, `repo.get`, `repo.create`, `repo.tree`, `repo.glob`, `repo_read`, `repo.log` | `repo list`, `repo view`, `repo create`, `repo tree`, `repo find`, `repo cat`, `repo log` |
+| `repo.commit`, `repo.commit_pulls` | `commit view`, `commit prs` |
+| `pull.github_settings`, `pull.github_settings_update` | `mirror pulls view`, `mirror pulls edit` |
+| `account.feedback`, `doctor`, `undo`, `wait`, `batch` | `feedback`, `doctor`, `undo`, `wait`, `batch --file` |
 
 ## Every other command
 

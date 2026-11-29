@@ -9,7 +9,7 @@ Flags: `sf cs <command> --help`; MCP tools carry their own schemas. This file ho
 
 - **Open and find:** `open` (`--scope`, repeatable; `--base`, `--branch`, `--carry-edits` takes over a stopped
   caisson's uncommitted edits; MCP `widen_scope` widens the live caisson on `branch`), `list` (`--state`), `view ID
-  [--log]` (MCP `caisson_status`: diff, commits, session log, held write), `locate ID` (which repository and branch
+  [--log]` (MCP `caisson.status`: diff, commits, session log, held write), `locate ID` (which repository and branch
   an id is), `policy -R OWNER/REPO` (path rules and limits without opening one).
 - **Read:** `cat`, `ls`, `find GLOB`, `grep PATTERN [--full]`, `tree`, `refs NAME`, `symbols QUERY [--kind]`,
   `ast-grep PATTERN --lang L`, `lsp ID status|definition|references|hover|diagnostics [path:line:col]`, `lsp-stop`
@@ -35,7 +35,7 @@ Each edit in `edits` is exactly one of, applied in order, each to the result of 
 
 ## Batch changes
 
-For `caisson_batch`, `sf cs apply ID --file F`, and `changes` / `--changes F` on a test. Each change is `path` plus
+For `caisson_change.batch`, `sf cs apply ID --file F`, and `changes` / `--changes F` on a test. Each change is `path` plus
 exactly one of `edits`, `content`, `delete: true`, `move_to` / `moveTo` (optional `overwrite`), or `restore: true`.
 `delete`, `move_to` and `restore` take folders; `restore` on `""` undoes everything, and on a held path withdraws it.
 Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]}` or a bare array, with REST names:
@@ -132,12 +132,12 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
   ships Chromium and node. Do not install Chromium into the repository's image yourself.
 - Start the app on `localhost` and drive it in the same command, so the server is still up: Playwright directly, or
   `browse shot URL out.png --full --width 390` and `browse run script.mjs` after its setup line. Bring results back
-  with `outputs` (binaries come back by size; attach a screenshot to a pull request with `issue_attach_sandbox_file`).
+  with `outputs` (binaries come back by size; attach a screenshot to a pull request with `issue.attach_sandbox_file`).
   Setup, options and errors: https://sailfork.com/docs/sandbox-browser.
 - The image is about 3.7 GB and pulled once per host. An org or host that restricts images refuses it until an owner
   allows `mcr.microsoft.com/playwright:*` (`sailfork sandbox settings set --allowed-images`); tell the user, do not
   work around it.
-- A person who wants to look at the page needs a link instead: `sf cs preview ID` (MCP `caisson_preview`).
+- A person who wants to look at the page needs a link instead: `sf cs preview ID` (MCP `caisson.preview`).
 
 ## Limits
 
