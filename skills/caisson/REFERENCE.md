@@ -19,7 +19,8 @@ Flags: `sf cs <command> --help`; MCP tools carry their own schemas. This file ho
   --file F` or `apply --patch F` (same as `apply-patch`), `bash SCRIPT` (no build; `--dry-run`), `ast-rewrite` and
   `lsp-rename` (both a dry run until `--apply`), `put PATHS --to PREFIX` (local files up), `sync ID [DIR] --open
   zed|code` (mirror it into a local folder to read in an editor).
-- **Coordinate:** `intend ID NAME...`, `fork ID`.
+- **Coordinate:** `intend ID NAME...`, `fork ID`, `scope ID --add PATH...` (widens the live caisson's scope; never
+  shrinks it; holder only).
 - **Run:** `test` (`--affected`, `--compare`, `--changes`, `--save`, `--output`, `--env`, `--sparse`), `preview`.
 - **Finish:** `review` (`--full`), `review-submit`, `review-resolve ID --finding N --text WHY` (clears a finding;
   under `independent` review your own clearing never counts), `commit`, `pr`, `ship`, `stop ID --yes` (`--reason`,
@@ -52,7 +53,7 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
 | --- | --- | --- |
 | 202 `HELD FOR A PERSON`, CLI exit 11 | `ask` path; nothing applied, caisson `waiting`; one held write at a time | Work on other paths, tell the user |
 | 403 `REFUSED BY RULE` | `never` path | Another path or tell the user; retrying cannot work |
-| 403 `REFUSED` | Outside the scope, or the token lacks it | Open a caisson with a wider scope |
+| 403 `REFUSED` | Outside the scope, or the token lacks it | `scope ID --add PATH` as the holder, or open a caisson with a wider scope |
 | 403 `caisson_held_by` | Another key or person opened this caisson | Open your own |
 | 403 `agent_policy`, 402 `agent_change_cap`, 429 | The org set agents read-only or stopped, or a too-old token; its monthly change cap (a batch over it is refused whole); its per-minute limit | Tell the user; for 429 wait `Retry-After` |
 | 403 on a test, review or language server, or `--- sailfork:hidden ---` in a file | Your access is limited to some folders or regions; edits apply inside your regions only | Work within them; a missing file can be hidden, not absent |
