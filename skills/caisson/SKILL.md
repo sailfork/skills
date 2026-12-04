@@ -52,10 +52,11 @@ request below it, so its own pull request stacks on that one.
 4. **Change with the smallest tool.** One region: an edit (exact text, regex, insert after a line). Several regions or
    files: one batch or a unified diff (`sf cs apply ID --patch fix.patch`), all or nothing. New file or rewrite: a
    write. Rename: `mv`; take back: `restore`. Across many files by syntax: `ast-rewrite`; a symbol rename:
-   `lsp-rename`; a sed/awk/grep script with no build: `sf cs bash ID '<script>'`. Dry-run anything that spans files or
-   uses a regex. After a mistaken write, `sailfork undo` (24 hours) beats rewriting by hand. Write an `ask` path
-   alone, outside any batch: it comes back held (202, CLI exit 11), not failed; carry on and tell the
-   user; `sailfork wait caisson ID --state editing` returns once a person decides. Two approaches worth comparing:
+   `lsp-rename`; a script: `sf cs bash ID '<script>'` (sed, awk, rg, jq and git answer with no machine; one that
+   calls python3, node or another real program runs in your machine on the caisson, up to 60 s). Dry-run anything
+   that spans files or uses a regex. After a mistaken write, `sailfork undo` (24 hours) beats rewriting by hand.
+   Write an `ask` path alone, outside any batch: it comes back held (202, CLI exit 11), not failed; carry on and tell
+   the user; `sailfork wait caisson ID --state editing` returns once a person decides. Two approaches worth comparing:
    `sf cs fork ID`, then ship one with `--stop-forks`. Local files to add (a fixture, a generated asset):
    `sf cs put ID PATHS --to PREFIX` uploads them, skipping unchanged ones. Someone pushed to your branch:
    the next write or commit adopts those commits; a path both changed makes the commit 409 with the paths, so
