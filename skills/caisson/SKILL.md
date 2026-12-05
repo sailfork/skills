@@ -70,7 +70,11 @@ request below it, so its own pull request stacks on that one.
    command with every error. Fix them all, then test once; never chain `cargo fmt`, `cargo clippy` and the tests as
    separate `sf cs test` calls, which shows one lint per run. Run tests on your
    edits with `sf cs test ID -- '<cmd>'`: it runs in your machine on the caisson, in the image and size the
-   repository's `.sailfork/workspace.toml` sets, and there is nothing to keep or stop. Give the fix as `--changes FILE`
+   repository's `.sailfork/workspace.toml` sets, and there is nothing to keep or stop. Leave `--image`, `--cpus` and
+   `--memory` off the call: a value the live machine does not match replaces it, and everything installed outside
+   `/work` is gone with it. A repository with no `.sailfork/workspace.toml` sets none of this, so every machine starts
+   bare and installs its tools again: get the file committed before the first build (REFERENCE.md, No workspace
+   file). Give the fix as `--changes FILE`
    (MCP `changes`) in the same call so each fix-and-test pass is one call. A nonzero exit is the test result, not a
    tool failure. Run passes one after another and scope them with `--affected`: the machine and its `/work` carry
    build output into the next pass, so each one rebuilds only what changed. To see a page the change serves (a

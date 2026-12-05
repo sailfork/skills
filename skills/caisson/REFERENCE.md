@@ -101,7 +101,7 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
   without a shell.
 - With no `.sailfork/workspace.toml`, the image is `buildpack-deps:noble-scm`: git, curl, python3 without pip; no node,
   compilers or apt index (`apt-get update` first). Pick `--image` by stack: `python:3.12-slim`, `node:22`, `rust:1`,
-  `golang:1.23`, or better, commit the file.
+  `golang:1.23` for a one-off run; for real work commit the file first (No workspace file, below).
 - `/work` is a git working tree on the caisson's branch (blobless history, a read-only token for this repository),
   except with `--sparse` or no network.
 - One sandbox may use at most half of a shared host's vCPUs; a bigger request is refused or placed elsewhere.
@@ -122,15 +122,51 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
   builds from the warm image or from nothing. `--fresh-workspace` discards it; stopping the caisson drops it.
 - With no `.sailfork/workspace.toml`, a machine is small (2 vCPU, 2 GB). A build that needs more passes `--cpus N
   --memory MB` once (the machine is replaced at that size, same `/work`), or the repository commits the size. Size it
-  to the room `sailfork sandbox hosts --org ORG` shows free: a request bigger than that queues.
+  to the room `sailfork sandbox hosts --org ORG` shows free: a request bigger than that queues. Free hosted compute
+  also stops at 8 running vCPUs across one person's free accounts, so ask for 4 or fewer unless a measured build
+  needs more: a machine of 8 holds the whole allowance and the next one waits `queued (policy)`.
 - In a `rust:1` sandbox whose image lacks the toolchain the repository pins, the first `cargo` call installs it with
   rustup. Let that call finish before starting a second one; two installs at once fail with `detected conflict`.
+
+## No workspace file
+
+A repository with no `.sailfork/workspace.toml` gives every machine the bare default image at 2 vCPU and 2 GB, and
+each way around that on the call costs time again on every machine. In one repository this made 37 machines in 11
+hours, 40 to 125 s of installs on each new one, and an 11 minute wait for room.
+
+- A machine's root disk is new on every start. What a command installs outside `/work` (apt packages, rustup, bun, a
+  database server) goes with the machine; only `/work` and the dependency cache stay. `setup` and `[runner]` are the
+  only places an install is kept or redone for you.
+- `--image`, `--cpus` or `--memory` that the live machine does not match replaces it. Alternating two images (a build
+  image, then Playwright) replaces the machine on each switch.
+- Commit formatters and checks run in the caisson's machine. In an image without the toolchain they exit 127, and the
+  commit goes in unformatted (`formatNote`).
+- A machine sized by guess is usually too big: 8 vCPUs is all of the free hosted allowance, so a second caisson, a
+  browser pass or another session queues behind it.
+
+So check before the first build (`sf repo cat .sailfork/workspace.toml -R OWNER/REPO`), and when it is missing make
+the file the first change:
+
+- `image`: the one that carries the main toolchain (`rust:1`, `node:22`, `python:3.12-slim`).
+- `cpus`, `memory_mb`: what the build measurably needs; 4 vCPUs lets two machines run under the free cap.
+- `setup`: every other install, each guarded so a warm machine skips it (`command -v bun >/dev/null || ...`), then
+  the dependency install (`bun install --frozen-lockfile`). It runs on every machine start and gets 7 minutes.
+- `[runner]`: the same installs baked into an image built once per host, for `rust:1` machines.
+- `[format]`, `[check]`: the repository's formatter and fast checks, so a commit runs them in an image that has them.
+
+A caisson cannot write `.sailfork/**`. The file lands through a branch pushed with git and a pull request, or the
+user adds it; with no clone to push from, give the user the file's text and say that runs stay slow until it is on
+the default branch. Until then keep one image and one size for the whole task, and put tools under `/work` (for
+example `CARGO_HOME=/work/target/.cargo`), where the next machine finds them.
 
 ## Browser
 
 - No image has a browser unless you pick one. For screenshots, a viewport check or a scripted click-through of a page
   your change serves, pass `--image mcr.microsoft.com/playwright:v1.65.1-noble` (MCP `image`) to `caisson test`: it
   ships Chromium and node. Do not install Chromium into the repository's image yourself.
+- That image replaces your machine, and `setup` runs only with the repository's image, so the tools `setup` installs
+  are not there. Build in the repository's image first, so `/work` already holds the output, then do the browser
+  passes in one stretch; each switch back and forth starts a new machine.
 - Start the app on `localhost` and drive it in the same command, so the server is still up: Playwright directly, or
   `browse shot URL out.png --full --width 390` and `browse run script.mjs` after its setup line. Bring results back
   with `outputs` (binaries come back by size; attach a screenshot to a pull request with `issue.attach_sandbox_file`).
