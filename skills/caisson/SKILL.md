@@ -23,7 +23,9 @@ request below it, so its own pull request stacks on that one.
 ## Steps
 
 1. **Look before opening.** `sf repo tree`, `sf repo find`, `sf search code`, `sf search symbols`, `sf repo cat` read
-   any branch with no caisson; `sf repo test --ref B -- <cmd>` runs its tests as committed. Then see who else is
+   any branch with no caisson; `sf repo test --ref B -- <cmd>` runs its tests as committed. Over MCP, what you
+   read and search this way is linked to the caisson you open next on that repository (and to the one already open
+   there): the open says which of those files differ in the caisson, and only those need reading again. Then see who else is
    changing the same code: `sf inflight touching NAME` for each function or type you will change lists the open
    pull requests and live caissons that change it or its callers. When one does, open your caisson with `--base` on
    its branch, or wait for it to land, instead of racing it to main. Once open, `sf cs intend ID NAME...` (up to 50
