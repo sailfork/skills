@@ -84,6 +84,10 @@ request below it, so its own pull request stacks on that one.
    dropped connection or a cancel does not end it, and a command past 4 minutes answers with a run handle: call
    `caisson_test` again with `run` set to it (nothing else) to get the answer, `stop: true` too to cancel it, and never
    start the command again meanwhile. A machine that fails to start is replaced up to 3 times by the tool itself.
+   **A command that starts a server** checks first that the build which makes it passed, gives every `wait` on it
+   a deadline (`( sleep 30; kill -KILL $pid ) & wait $pid`) and stops it by pid or exact name (`kill $pid`,
+   `pkill -x NAME`), never with `pkill -f PATTERN`: the pattern is in the command's own text, so it kills the shell
+   running it. A process an earlier command left behind: `sf sandbox ps ID`, then `sf sandbox kill ID --pid PID`.
    **A link for a person:** `sf cs preview ID` builds and starts the app in your machine and prints a link plus a
    check token (send it as `X-Sailfork-Preview-Check` to fetch the page yourself). The repository's `[preview]` table
    in `.sailfork/workspace.toml` gives `build`, `start`, `port` and `env`; `--build`, `--start`, `--port` and `--env`
