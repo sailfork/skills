@@ -122,9 +122,10 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
   builds from the warm image or from nothing. `--fresh-workspace` discards it; stopping the caisson drops it.
 - With no `.sailfork/workspace.toml`, a machine is small (2 vCPU, 2 GB). A build that needs more passes `--cpus N
   --memory MB` once (the machine is replaced at that size, same `/work`), or the repository commits the size. Size it
-  to the room `sailfork sandbox hosts --org ORG` shows free: a request bigger than that queues. Free hosted compute
-  also stops at 8 running vCPUs across one person's free accounts, so ask for 4 or fewer unless a measured build
-  needs more: a machine of 8 holds the whole allowance and the next one waits `queued (policy)`.
+  to the room `sailfork sandbox hosts --org ORG` shows free: a request bigger than that queues. Hosted compute
+  on the included allowance stops at 8 running vCPUs, so ask for 4 or fewer unless a measured build needs more: a
+  machine of 8 holds the whole allowance and the next one waits `queued (policy)`. Once billing starts, a Free account
+  has no hosted compute: its requests answer `plan_required` unless it has a Drydock host of its own.
 - In a `rust:1` sandbox whose image lacks the toolchain the repository pins, the first `cargo` call installs it with
   rustup. Let that call finish before starting a second one; two installs at once fail with `detected conflict`.
 
@@ -141,7 +142,7 @@ hours, 40 to 125 s of installs on each new one, and an 11 minute wait for room.
   image, then Playwright) replaces the machine on each switch.
 - Commit formatters and checks run in the caisson's machine. In an image without the toolchain they exit 127, and the
   commit goes in unformatted (`formatNote`).
-- A machine sized by guess is usually too big: 8 vCPUs is all of the free hosted allowance, so a second caisson, a
+- A machine sized by guess is usually too big: 8 vCPUs is all of the included allowance, so a second caisson, a
   browser pass or another session queues behind it.
 
 So check before the first build (`sf repo cat .sailfork/workspace.toml -R OWNER/REPO`), and when it is missing make
