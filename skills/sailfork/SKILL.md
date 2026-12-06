@@ -35,7 +35,9 @@ what `--help` does not say.
   `env set KEY=-` read stdin; `env keys` shows names, never values.
 - Commands that destroy something take `--dry-run` first and need `--yes`: deletes of repositories, branches, tokens,
   keys, labels, milestones, notes, releases, secrets, caches, mirrors and sandboxes, plus `sandbox stop`, `ci cancel`,
-  `caisson stop` and `migrate cancel|switch`. `repo delete` only schedules deletion for 14 days (`repo restore`).
+  `caisson stop` and `migrate cancel|switch`. `mirror overwrite` force-pushes to another host: only after the user says
+  yes to it, with `--confirm REPO` ([`REFERENCE.md`](REFERENCE.md), Fix a stuck mirror). `repo delete` only schedules
+  deletion for 14 days (`repo restore`).
 - A wrong comment, label, status change, close, merge (while the base has not moved), deleted branch or file, or
   created token: `sailfork undo --list`, `undo --dry-run`, `undo --yes`, within 24 hours, once.
 - Never open or close a deploy gate (`ci approve`, `ci reject`); the CLI refuses an agent. Merge only when asked.

@@ -166,8 +166,8 @@ Retrying the same call, or another route to the same change, never works for the
   attestation (`commit attestation SHA`; a reader with hidden paths gets an unsigned, redacted copy).
 - Mirrors: a pull mirror makes the repository, its issues and pull requests read-only, and pauses itself when a fifth
   of the remote's refs vanish. A push mirror that takes pushes made on GitHub lands them here past branch protection,
-  with CI and this repository's secrets: protect the same branches on both sides. Diverged refs are held, never
-  overwritten.
+  with CI and this repository's secrets: protect the same branches on both sides. Diverged refs are held until an
+  admin resolves them (Fix a stuck mirror, below).
 - `repo access show`, `repo access rules set`, `repo access grants set|add|remove` limit people to folders or to
   `sailfork:region NAME` regions of a file.
 - `mirror add OWNER/NAME` pushes to a GitHub copy; `--pull` follows a remote and makes this repository read-only
@@ -180,6 +180,28 @@ Retrying the same call, or another route to the same change, never works for the
   back.
 - `X-Sailfork-Agent` and the attribution labels are labels, not proof of identity; a plain `git push` is unmarked.
   With the org's "Track agent work" off there are no leases or agent marks.
+
+## Fix a stuck mirror
+
+Needs admin on the repository and a token with `repo:admin`, which the default `auth login` leaves out and a hosted MCP
+connection never gets: on `insufficient_scope`, ask the user to sign in with it. `MIRROR` is the remote as `mirror list`
+shows it. The public version is https://sailfork.com/docs/mirrors.md.
+
+1. `mirror list`, then `mirror held MIRROR`: every held ref with its state and the other side's words.
+2. `rejected`, `without workflows permission`: the GitHub App's new permission is not accepted on that account or
+   organization. Only its owner can accept it on GitHub: tell the user, then `mirror sync MIRROR`. Any other reason
+   (protected branch, file size) is fixed on the other side.
+3. `diverged`: syncing again never helps. `mirror held MIRROR REF` lists the newest 50 commits only the other side
+   has; `HERE` is a commit with the same author, time and message, which a rewritten history can hide and which says
+   nothing about the files. Unsure: `mirror import MIRROR REF` makes `<host>-diverged/REF` here; compare its files
+   with the matching commit, then `branch delete` it.
+4. Keep the other side's work: merge the imported branch, and the next run fast-forwards. Drop it:
+   `mirror overwrite MIRROR REF --dry-run`, show the user what goes, and run it with `--confirm REPO` **only after they
+   say yes to that overwrite**: it is a force-push to another host.
+5. Before an overwrite to GitHub, or the first push that carries `.github/workflows`, ask the user whether GitHub
+   Actions is off there. If it is on, a push to `main` can start deploy and release workflows on GitHub as well.
+6. Done when `mirror list` says `synced` and `mirror held MIRROR` is empty. To go back: `mirror overwritten MIRROR`,
+   then `mirror restore MIRROR SAVED` makes the old commits a branch here; the other side does not change.
 
 ## Scopes
 
@@ -257,7 +279,8 @@ An MCP tool or action takes the same fields as its command's flags.
   list|view|create|upload|edit|delete`; `env unset KEY`.
 - `sandbox list [--all --kind]`, `sandbox view ID`, `sandbox settings view|set|export`, `sandbox secret
   list|set|rm`, `sandbox service start|list|logs|stop`.
-- `mirror list|add|edit|pause|resume|sync|remove`, `mirror pulls view|edit`.
+- `mirror list|add|edit|pause|resume|sync|remove`, `mirror held|import|overwrite|overwritten|restore`, `mirror pulls
+  view|edit`.
 - `skill install [--project]` writes these skills into a project or agent folder; `setup pi`, `hook
   session-start|session-end` wire Sailfork into an agent; `upgrade [--check|--rollback]`, `uninstall`, `completion
   SHELL`, `help TOPIC` (`exit-codes`, `environment`, `formatting`), `changelog`, `browse`.
