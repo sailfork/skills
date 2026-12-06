@@ -197,11 +197,15 @@ those.
 The working loop has its own tools: `caisson_open`, `caisson_read`, `caisson_grep`, `caisson_edit`, `caisson_test`,
 `caisson_ship`, `repo_read`, `search_code`, `issue_get`, `pull_diff`, `pull_checks`, `pull_feedback`, `ci_logs`,
 `ci_failures`, `wait`, `batch`, `undo`, `doctor`. Everything else is one tool
-per noun that takes an `action`, written `tool.action` here: `issue` (`issue.next`, `issue.claim`, `issue.comment`,
-...), `caisson` (`list`, `status`, `diff`, `commit`, `create_pull`, `stop`, `fork`, `review`, ...), `caisson_code`
+per noun that takes an `action`, written `tool.action` here: `issue` (`next`, `list`, `search`, `related`, `create`,
+`create_batch`, `update`, `claim`, `release`, `start`, `ship`, `close`, `comment`, `comment_update`, `comment_delete`,
+`context`, `ask`, `answer`, `unask`, `promote`, `react`, `attach`, `attach_sandbox_file`), `caisson` (`list`, `status`,
+`diff`, `commit`, `create_pull`, `stop`, `fork`, `intend`, `scope`, `preview`, `review`, `review_submit`,
+`review_resolve`, `lsp_stop`), `caisson_code`
 (`glob`, `tree`, `symbols`, `symbol_refs`, `ast_grep`, `lsp`), `caisson_change` (`write`, `batch`, `patch`, `delete`,
 `bash`, `ast_rewrite`, `lsp_rename`), `pull`, `ci`, `repo`, `label`, `milestone`, `sandbox`, `inflight`, `feed`,
-`held` (held requests and the inbox) and `account`. Each grouped tool's description lists its actions. The old one-tool-per-action names
+`held` (held requests and the inbox) and `account`. Each grouped tool's description lists its actions, and every action with a one-line description is in the action
+catalog at https://sailfork.com/docs/mcp#action-catalog. The old one-tool-per-action names
 (`issue_close`, `pull_merge`) still answer when called directly or inside `batch`, but are no longer listed.
 
 `sailfork mcp` serves `core` (the working loop) unless given `--toolsets core,caissons,issues,pulls,ci,repos,drydock,
