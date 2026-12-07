@@ -233,7 +233,7 @@ catalog at https://sailfork.com/docs/mcp#action-catalog. The old one-tool-per-ac
 `sailfork mcp` serves `core` (the working loop) unless given `--toolsets core,caissons,issues,pulls,ci,repos,drydock,
 context` or `all`; `--read-only` drops every action that changes something. A grouped tool offers only the actions
 the toolsets serve. Outside `core`: every `sandbox` action (`drydock`); `inflight`, `feed` and `held` (`context`);
-the caisson preview, fork, intend, status, symbol, LSP, AST and delete actions; pull review, revert, conflicts, stack,
+the caisson preview, fork, intend, status, symbol, LSP, AST and delete actions; pull review, revert, stack,
 ledger and GitHub actions; ci rerun, dispatch, cancel, artifacts and check runs; issue react, attach, comment edits and
 batch create; repo notes, purge, commit ledger and attestation, merge queue and changelog.
 
