@@ -110,6 +110,10 @@ stay up, a script against a branch, a preview link for a person, or a shell kept
 - **Run:** `sandbox create -R OWNER/REPO --ref B --image node:22 --minutes 60 --json --jq .id` (`--caisson ID` runs
   your uncommitted edits), `sandbox exec ID -- 'cmd'` (exits with the command's code), `sandbox delete ID --yes` when
   done. Sailfork runs the hosts: `no_host` (503) means none has room now, so retry or raise `--wait`.
+- **Size it from evidence:** before `sandbox create`, `sandbox advice` names smaller sizes and idle sandboxes that
+  would cost less; `sandbox usage ID` shows one sandbox's peak against what it reserves. MCP: `sandbox` actions
+  `advice` and `usage`; the default local `sailfork mcp` lists no sandbox tool, so start it with
+  `--toolsets core,drydock` (hosted `/mcp` has it).
 - **Servers and links:** `sandbox service start ID --name web --command 'npm run dev'` keeps it up and restarts it on
   a crash (`service logs ID web`); `sandbox expose ID 3000` gives a person a link (at most 480 minutes, can be held).
   `sandbox ps ID` finds an old server first. Anyone with the link can open it until `sandbox unexpose`.

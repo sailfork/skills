@@ -277,6 +277,8 @@ An MCP tool or action takes the same fields as its command's flags.
   create|edit|delete`; `milestone create|edit|close|reopen|delete`.
 - `ci watch ID` (each job as it changes), `ci secret list|set|delete`; `attachment upload|download`; `release
   list|view|create|upload|edit|delete`; `env unset KEY`.
+- `sandbox usage ID [--minutes N --points]`: peak and average CPU and memory and peak disk beside what it reserves; read
+  it before sizing the next `sandbox create`. `sandbox advice`: sizes and idle sandboxes that would cost less.
 - `sandbox list [--all --kind]`, `sandbox view ID`, `sandbox settings view|set|export`, `sandbox secret
   list|set|rm`, `sandbox service start|list|logs|stop`.
 - `mirror list|add|edit|pause|resume|sync|remove`, `mirror held|import|overwrite|overwritten|restore`, `mirror pulls
