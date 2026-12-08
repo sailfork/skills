@@ -256,6 +256,7 @@ An MCP tool or action takes the same fields as its command's flags.
 | `pull.list`, `pull.get`, `pull_diff`, `pull_checks` | `pr list`, `pr view`, `pr diff`, `pr checks` |
 | `pull.create`, `pull.update`, `pull.comment`, `pull_feedback`, `pull.resolve`, `pull.merge` | `pr create`, `pr edit`, `pr comment`, `pr feedback`, `pr thread resolve`, `pr merge` |
 | `ci.runs`, `ci_failures`, `ci_logs` | `ci list`, `ci failures`, `ci logs` |
+| `ci.tests`, `ci.pull_tests`, `ci.test` | `ci tests`, `ci pull-tests`, `ci test` |
 | `search_code`, `repo.symbols`, `repo.symbol_refs`, `issue.search` | `search code`, `search symbols`, `repo refs`, `search issues` / `search prs` |
 | `repo.list`, `repo.get`, `repo.create`, `repo.tree`, `repo.glob`, `repo_read`, `repo.log` | `repo list`, `repo view`, `repo create`, `repo tree`, `repo find`, `repo cat`, `repo log` |
 | `repo.commit`, `repo.commit_pulls` | `commit view`, `commit prs` |
