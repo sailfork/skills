@@ -44,16 +44,20 @@ what `--help` does not say.
 
 ## Steps
 
-1. **Find the code** without a clone: `search code QUERY`, `search symbols NAME` (definitions), `repo refs NAME`
-   (every use), `repo cat PATH --ref R`, `repo log --path P`, `repo compare BASE HEAD`. Before touching files,
-   `issue related --paths P --query Q` shows what earlier work decided and tried there, and `inflight touching NAME`
+1. **Find the code** without a clone: `search code QUERY` (`--mode name|text|semantic|hybrid`: a one-identifier query
+   leads with its definitions, then uses by function; an empty answer carries `suggestions`; `semantic` and `hybrid`
+   work only where an admin ran `search semantic-index on`), `search symbols NAME` (definitions), `repo refs NAME`
+   (every use), `search tests NAME` (tests that cover a symbol, each with its run command), `repo cat PATH --ref R`
+   (`--outline` for its definitions, `--symbol NAME` for one), `repo log --path P`, `repo compare BASE HEAD`. Before
+   touching files, `issue related --paths P --query Q` shows what earlier work decided and tried there, and `inflight touching NAME`
    which open work already changes it. Done when you have read every region you change and its callers.
 2. **Open the pull request.** `sailfork pr create --fill --draft --issue N --reviewer HANDLE` (returns the open one for
    the branch); from a caisson, `caisson ship ID -m "..." --closes N`. A branch `issue/N-...` closes #N on merge;
    partial or stacked work says `--refs N` (a `Refs #N` line) so only the last piece closes it. `attachment upload
    FILE` (or `--sandbox ID PATH`) prints markdown for a screenshot or log.
 3. **Watch CI.** `sailfork wait pr N --checks --timeout 30m`. Failed: `ci failures --pr N` (failed steps, `file:line`
-   errors), `ci logs RUN --job JOB --grep error`, `ci rerun RUN --failed`. Green: `pr ready N`.
+   errors), `ci seen "ERROR TEXT"` (earlier failures with that text and the run that fixed them), `ci logs RUN
+   --job JOB --grep error`, `ci rerun RUN --failed`. Green: `pr ready N`.
 4. **Get a second read.** In a caisson, its review packet (`caisson` skill); it posts as a comment, never an
    approval, and `caisson ship` asks nobody. Ask a person with `pr edit N --reviewer HANDLE` (one reviewer per pull
    request; a draft asks nobody until `pr ready`). Approvals count by account: an agent on the author's account is a

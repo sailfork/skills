@@ -100,6 +100,8 @@ Retrying the same call, or another route to the same change, never works for the
 **CI**
 - `ci list --pr N|--branch B --status pass|fail|running --workflow W`; `ci view ID --exit-status`; `ci logs ID --job J
   --step S --tail N --grep T --follow`; `ci rerun ID --failed` or `--job J` (that job and what needs it).
+- `ci seen TEXT [--limit N]` (3 characters or more) lists past failed runs whose error or failed test message holds
+  the text, newest first, each with `fixedBy`: the first later green run of that job and the pull requests between.
 - `ci run WORKFLOW --ref R -f key=value` starts a `workflow_dispatch` workflow (`--json` gives the id for `wait run`).
 - `ci artifacts ID --download NAME -o PATH`; `ci caches --key PREFIX --ref R`, `ci caches delete ID|--all --yes`.
 - `ci secret set NAME --value -`: `--environment NAME` limits it to jobs declaring it, on default-branch runs and tags
@@ -156,6 +158,12 @@ Retrying the same call, or another route to the same change, never works for the
 - Search: branch heads only (up to 256), text files under 1 MiB, no vendored, lockfile or minified files, so a
   caisson's uncommitted edits are not in `search code`. A query is literal (a space is not AND), 256 characters;
   regex is Rust (no backreferences); issue and pull request search need `-R`.
+- `search code --mode name` (default) adds the definitions of a one-identifier query and marks uses; `text` is lines
+  only; `semantic` and `hybrid` need `-R` and a semantic index an admin turned on (`search semantic-index
+  on|off|status`, `repo:admin`). File hits carry `definitions` (the enclosing function), a result past `--limit` a
+  per-folder `summary`, and an empty one `suggestions` (case, naming style, near names, other branches) with
+  `suggested` files. `search tests NAME [--path P --ref R --limit N]` lists tests that cover a symbol, each with a
+  run command, plus package commands and CI jobs. `repo cat --outline|--symbol NAME` reads definitions only.
 - In flight: `touching` takes an exact name and scans the newest 100 pull requests and 100 caissons; a collision is a
   likely break, not a built one; `conflicts` with `checked: 0` is still working. Risk adds 25 per sensitive path
   (`auth`, `billing`, `migrations`, `payments`, `secrets`, `permissions`; `.sailfork/risk-paths` replaces them), takes
@@ -259,6 +267,9 @@ An MCP tool or action takes the same fields as its command's flags.
 | `ci.tests`, `ci.pull_tests`, `ci.test` | `ci tests`, `ci pull-tests`, `ci test` |
 | `ci.pull_unopened` | `ci pull-unopened` |
 | `search_code`, `repo.symbols`, `repo.symbol_refs`, `issue.search` | `search code`, `search symbols`, `repo refs`, `search issues` / `search prs` |
+| `search_tests` (`repo.tests`) | `search tests` |
+| `repo.semantic_index`, `repo.semantic_index_update` | `search semantic-index` |
+| `ci.seen` | `ci seen` |
 | `repo.list`, `repo.get`, `repo.create`, `repo.tree`, `repo.glob`, `repo_read`, `repo.log` | `repo list`, `repo view`, `repo create`, `repo tree`, `repo find`, `repo cat`, `repo log` |
 | `repo.commit`, `repo.commit_pulls` | `commit view`, `commit prs` |
 | `pull.github_settings`, `pull.github_settings_update` | `mirror pulls view`, `mirror pulls edit` |

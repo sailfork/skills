@@ -48,10 +48,16 @@ request below it, so its own pull request stacks on that one.
    (numbered when you edit by line). By structure instead of text: `sf cs symbols ID QUERY` finds definitions,
    `sf cs ast-grep ID PATTERN --lang rust` matches syntax, and `sf cs lsp ID definition|references|hover|diagnostics
    path:line:col` asks the language server (it runs on a Drydock machine and needs the `sandbox` scope). Read several
-   files in one `caisson_read` with `paths` (up to 100), never one call per file. A file you already read is unchanged
-   unless you edited it, and an edit's answer carries its diff, so do not read it back. For a symbol, use
+   files in one `caisson_read` with `paths` (up to 100), never one call per file. To understand a file without reading
+   it whole, `sf cs cat ID PATH --outline` lists its definitions with line ranges and `--symbol NAME` prints one
+   (`mode: outline` and `symbol` over MCP; `sf repo cat` the same before a caisson). A repeated read answers only the
+   lines not served yet or changed since (`fresh: true` for the whole file), and an edit's answer carries its diff, so
+   do not read it back. A read can end with notes naming an open pull request, a live caisson, a rule or a recorded
+   decision that touches the code: read them before editing. For a symbol, use
    `caisson_code.symbol_refs` or `caisson_code.symbols` before a grep loop.
-4. **Change with the smallest tool.** One region: an edit (exact text, regex, insert after a line). Several regions or
+4. **Change with the smallest tool.** One region: an edit (exact text, regex, insert after a line, or a definition by name: `symbol` with
+   `replace` `body|whole`, `sf cs replace ID PATH --symbol NAME --new TEXT`). Text that differs only in whitespace
+   still applies when it matches once, and the answer says `fuzzy`: check the diff. Several regions or
    files: one batch or a unified diff (`sf cs apply ID --patch fix.patch`), all or nothing. New file or rewrite: a
    write. Rename: `mv`; take back: `restore`. Across many files by syntax: `ast-rewrite`; a symbol rename:
    `lsp-rename`; a script: `sf cs bash ID '<script>'` (sed, awk, rg, jq, git and `sg -p PATTERN -l LANG` answer
@@ -83,7 +89,9 @@ request below it, so its own pull request stacks on that one.
    screenshot, a phone-width check, a click through a form), run the test on the Playwright image, which has Chromium
    (REFERENCE.md, Browser), rather than installing a browser. A command that writes files you want to keep (a code
    generator, a formatter, a lockfile update) runs with `--save`, which saves what it changed in `/work` back into
-   the caisson. `/work` is a git working tree on the caisson's branch, so `git log`, `blame` and `diff` work. A check
+   the caisson; without it, `caisson_test` lists the files the command changed under `NOT KEPT`. A failure answers
+   with the error, the test name and project frames only; `full: true` returns all output. `/work` is a git working
+   tree on the caisson's branch, so `git log`, `blame` and `diff` work. A check
    counts toward proof only on the final code: run the tests again after the last edit. Grep for leftovers (an old
    name, a marker). Sailfork runs the Drydock hosts: a `no_host` answer means none has room right now, so run it
    again or raise `--wait`; never set up a host or work around it. Through MCP, `caisson_test` runs on the server, so a

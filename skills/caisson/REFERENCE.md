@@ -11,11 +11,12 @@ Flags: `sf cs <command> --help`; MCP tools carry their own schemas. This file ho
   caisson's uncommitted edits; MCP `widen_scope` widens the live caisson on `branch`), `list` (`--state`), `view ID
   [--log]` (MCP `caisson.status`: diff, commits, session log, held write), `locate ID` (which repository and branch
   an id is), `policy -R OWNER/REPO` (path rules and limits without opening one).
-- **Read:** `cat`, `ls`, `find GLOB`, `grep PATTERN [--full]`, `tree`, `refs NAME`, `symbols QUERY [--kind]`,
-  `ast-grep PATTERN --lang L`, `lsp ID status|definition|references|hover|diagnostics [path:line:col]`, `lsp-stop`
+- **Read:** `cat` (`--outline` lists a file's definitions with line ranges, `--symbol NAME|Container::name` prints one;
+  one file, not with `--lines`, `--head`, `--tail` or `-n`), `ls`, `find GLOB`, `grep PATTERN [--full]`, `tree`,
+  `refs NAME`, `symbols QUERY [--kind]`, `ast-grep PATTERN --lang L`, `lsp ID status|definition|references|hover|diagnostics [path:line:col]`, `lsp-stop`
   (ends the language server sandbox, to restart one that failed), `diff` (everything against the base).
-- **Change:** `edit` (an edits JSON), `replace --old A --new B` (repeat for several; `--regex`, `--all`), `insert
-  --after N`, `write PATH` (`--create`, `--if-match ETAG`), `mv`, `delete` (alias `rm`), `restore PATH|.`, `apply
+- **Change:** `edit` (an edits JSON), `replace --old A --new B` (repeat for several; `--regex`, `--all`; `--symbol NAME [--replace body|whole] --new
+  TEXT` swaps a definition, not with `--old`, `--regex` or `--all`), `insert --after N`, `write PATH` (`--create`, `--if-match ETAG`), `mv`, `delete` (alias `rm`), `restore PATH|.`, `apply
   --file F` or `apply --patch F` (same as `apply-patch`), `bash SCRIPT` (no build; `--dry-run`), `ast-rewrite` and
   `lsp-rename` (both a dry run until `--apply`), `put PATHS --to PREFIX` (local files up), `sync ID [DIR] --open
   zed|code` (mirror it into a local folder to read in an editor).
@@ -33,6 +34,17 @@ Each edit in `edits` is exactly one of, applied in order, each to the result of 
 - `{old, new, all?}`: exact text; must match once unless `all`.
 - `{regex, new, all?}`: Rust regex, `^`/`$` at line ends; `new` may use `$1` or `${name}`.
 - `{insert_after, text}` (MCP) / `{insertAfter, text}` (CLI JSON, REST): after that line, 0 = the top.
+- `{symbol, replace?, new}`: the definition `name` or `Container::name`; `replace` `body` (default) swaps the lines
+  inside its braces or after its colon, `whole` swaps it from its first line to its last.
+
+An `old` that is not in the file is retried once ignoring trailing whitespace and indentation, and applies only on
+one match; the answer's `fuzzy` lists those edits (`FUZZY MATCH` on the CLI), so check the diff.
+
+`caisson_read` (and `repo_read`) take `mode: outline` or `symbol` with one `path`, not with `start_line`, `end_line`
+or `tail`. A repeated `caisson_read` answers `unchanged; you saw lines A-B` plus only the lines not served yet, and
+after an edit only the changed hunks; the answer has `unseen` or `fresh`, and `fresh: true` asks for it whole. Up to 3
+lines at its end name an open pull request or live caisson that changes a definition served, or a rule or recorded
+decision that covers the file.
 
 ## Batch changes
 
@@ -94,6 +106,9 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
   most 3600), 127 not found, 137 out of memory (on some hosts only the process ends, on others the whole machine
   does and the next call starts another on the same `/work`), 3 when `--affected` found nothing to run (`NO TESTS
   RAN` over MCP, which is not a pass).
+- A failure answers compactly: `exit N`, the error line, the test name and project frames as `path:line function`;
+  MCP `full: true` returns all output. Without `save`, a command that changed files in `/work` is answered with
+  them under `NOT KEPT`: the next sync from the caisson replaces them, so rerun with `save` to keep them.
 - `--save` saves what the command changed in `/work` back into the caisson when it exits 0 (`--save-on-failure` also
   after a nonzero exit, never after a timeout); ignored files and build output stay out. `--env KEY=VALUE` sets a
   variable for the command, `--on HOST` and `--label L` pick where it runs, `--dry-run` prints the request.
