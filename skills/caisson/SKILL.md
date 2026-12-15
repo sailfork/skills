@@ -20,6 +20,14 @@ N` commits, opens the pull request with `Closes #N` and hands the issue back. Bi
 stacked pull requests there too: one caisson per piece, each opened with `--base` set to the branch of the pull
 request below it, so its own pull request stacks on that one.
 
+## Waiting in Codex
+
+Prefer a single `sailfork wait` or MCP `wait` for supported events. For long builds, checks, tests and waits
+use `exec_command` with `yield_time_ms: 30000`. If it returns a session ID, do independent work first.
+When blocked, call `write_stdin` on that session with empty `chars` and `yield_time_ms: 120000`.
+It returns early on completion. If the session is still running, keep the same ID and long wait.
+Silence alone is no reason to restart a command. Check the final exit code.
+
 ## Steps
 
 1. **Look before opening.** `sf repo tree`, `sf repo find`, `sf search code`, `sf search symbols`, `sf repo cat` read

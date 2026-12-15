@@ -13,6 +13,14 @@ copy, so leave it untouched unless the user asks for `--local`. Most commands ha
 and tokens are CLI only. [`REFERENCE.md`](REFERENCE.md) has every command, the CLI to MCP map, exit codes, scopes and
 what `--help` does not say.
 
+## Waiting in Codex
+
+Prefer a single `sailfork wait` or MCP `wait` for supported events. For long builds, checks, tests and waits
+use `exec_command` with `yield_time_ms: 30000`. If it returns a session ID, do independent work first.
+When blocked, call `write_stdin` on that session with empty `chars` and `yield_time_ms: 120000`.
+It returns early on completion. If the session is still running, keep the same ID and long wait.
+Silence alone is no reason to restart a command. Check the final exit code.
+
 ## Rules
 
 - **Wait, never poll.** Block once in a background shell instead of re-running `pr view`, `ci view` or `issue view`:
