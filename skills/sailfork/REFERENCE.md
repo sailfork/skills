@@ -296,6 +296,6 @@ An MCP tool or action takes the same fields as its command's flags.
   list|set|rm`, `sandbox service start|list|logs|stop`.
 - `mirror list|add|edit|pause|resume|sync|remove`, `mirror held|import|overwrite|overwritten|restore`, `mirror pulls
   view|edit`.
-- `skill install [--project]` writes these skills into a project or agent folder; `setup pi`, `hook
+- `skill install [--project]` writes these skills into a project or agent folder; `setup pi|omp`, `hook
   session-start|session-end` wire Sailfork into an agent; `upgrade [--check|--rollback]`, `uninstall`, `completion
   SHELL`, `help TOPIC` (`exit-codes`, `environment`, `formatting`), `changelog`, `browse`.
