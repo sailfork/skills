@@ -41,8 +41,8 @@ An `old` that is not in the file is retried once ignoring trailing whitespace an
 one match; the answer's `fuzzy` lists those edits (`FUZZY MATCH` on the CLI), so check the diff.
 
 `caisson_read` (and `repo_read`) take `mode: outline` or `symbol` with one `path`, not with `start_line`, `end_line`
-or `tail`. A repeated `caisson_read` answers `unchanged; you saw lines A-B` plus only the lines not served yet, and
-after an edit only the changed hunks; the answer has `unseen` or `fresh`, and `fresh: true` asks for it whole. Up to 3
+or `tail`. `caisson_read` returns the requested range by default. When working alone, set `fresh: false` to skip
+lines already served to anyone in the caisson and show only changed hunks after an edit. Up to 3
 lines at its end name an open pull request or live caisson that changes a definition served, or a rule or recorded
 decision that covers the file.
 
