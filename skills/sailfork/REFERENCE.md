@@ -108,7 +108,8 @@ Retrying the same call, or another route to the same change, never works for the
   on a default-branch commit; `--org ORG` or `--user` with `--scope all|private|selected` and `--select OWNER/NAME`
   share one. No `GITHUB_` prefix, 48 KiB per value, 100 per repository; names only in `ci secret list`.
 - Workflows are GitHub Actions files. Never start a run: `release`, `pull_request_target`, `workflow_run`, `issues`,
-  `issue_comment` (build releases on a tag push). Unsupported: `vars.*`, `container:` and `services:`, Windows and
+  `issue_comment` (build releases on a tag push). `services:` needs a host running with `--ci-services`.
+  Unsupported: `vars.*`, `container:`, Windows and
   macOS runners, job-level `concurrency`, `gh` and `api.github.com`. `GITHUB_TOKEN` covers contents, issues, pull
   requests and actions only, and what it pushes starts no run.
 - `ci rerun` replays the original workflow text and commit: a fixed workflow needs a new push or `ci run`. A job with
