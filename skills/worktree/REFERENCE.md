@@ -3,6 +3,15 @@
 Flags: `sf wt <command> --help`; MCP tools carry their own schemas. This file holds what neither shows. Every
 `worktree_*` tool that takes `id` also takes an optional `org`, found from the id when left out.
 
+## Multiple writers
+
+For an immediate commit per file, send `shared: true` when opening a new branch through
+`POST /api/orgs/{owner}/caissons`. The opener joins automatically. Other writers post `{}` or a narrower
+`{"scope":["src/"]}` to `/api/orgs/{owner}/caissons/{id}/holders` with their own credentials.
+Use PUT or DELETE on `/api/orgs/{owner}/caissons/{id}/files/{path}` with the file ETag in `If-Match`.
+Create with PUT and `If-None-Match: *`. On `412 path_changed` reread and reapply before retrying.
+Leave with `DELETE /api/orgs/{owner}/caissons/{id}/holders/me`. Use the default worktree for batches and sandbox saves.
+
 ## Every command
 
 `sf wt` is `sailfork worktree`; each MCP tool is `worktree_` plus the command name with `_` for `-`.
