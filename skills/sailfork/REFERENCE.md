@@ -8,7 +8,7 @@ every command. `sf` is the same binary; for `pr` commands `N` defaults to the cu
 - Every command: `-R OWNER/REPO` (env `SAILFORK_REPO`), `--host URL`, `--json[=a,b]`, `--jq EXPR`, `-r`,
   `--format table|tsv|json|ndjson`, `--summary`, `--no-color`; agent output stops at 64 KiB (`--max-bytes 0`).
 - Exit codes: 0 ok, 1 failed, 2 usage, 3 signed out, 4 not found, 5 forbidden, 6 conflict, 7 network, 8 rejected
-  input, 9 retry later, 10 precondition, 11 held for a person, 12 pending or timed out. `sandbox exec`, `caisson
+  input, 9 retry later, 10 precondition, 11 held for a person, 12 pending or timed out. `sandbox exec`, `worktree
   test` and `repo test` exit with the command's own code. Under `--json` a failure is one stderr object with `code`,
   `hint` and `retryable`.
 - `sailfork api PATH` (`-X`, `-f`, `-F`, `--input`, `--paginate`) reaches any REST route without a command.
@@ -45,19 +45,19 @@ Retrying the same call, or another route to the same change, never works for the
 - **Work graph:** `/<owner>/<repo>/graph?focus=issue-7` (or `focus=pull-12`) draws parents, sub-issues, blockers, what
   it blocks and the stacked pull requests that close them; give a person the link. The same data: `issue view N`,
   `issue list --parent N`, `pr stack PR`.
-- **Who else is changing this code** (open pull requests and live caissons of everyone):
+- **Who else is changing this code** (open pull requests and live worktrees of everyone):
   - `inflight touching NAME [--path P]`: changes to a symbol or its callers, before you start.
-  - `inflight symbols --pull N|--caisson ID`: the definitions a change adds, removes or rewrites.
-  - `inflight conflicts --pull N|--caisson ID`: changes that would conflict in text, file by file.
-  - `inflight collisions --pull N|--caisson ID`: changes that still use a definition this one removes or re-signs;
+  - `inflight symbols --pull N|--worktree ID`: the definitions a change adds, removes or rewrites.
+  - `inflight conflicts --pull N|--worktree ID`: changes that would conflict in text, file by file.
+  - `inflight collisions --pull N|--worktree ID`: changes that still use a definition this one removes or re-signs;
     they merge cleanly and break the build.
   - `inflight risk --pull N`: a score from sensitive paths, symbol churn, collisions and checks.
   - `inflight affected --pull N`: the test and build steps the change reaches.
-  - `caisson intend ID NAME...`: declare what you will change so the others see it.
+  - `worktree intend ID NAME...`: declare what you will change so the others see it.
 - **Conflicts with the base:** `pr conflicts N` lists files, `--path P --merged > F` prints one with markers, `pr
   resolve N --file P=F` or `--take head|base` resolves in one merge commit; `pr update-branch N` when clean.
 - **Notifications:** `inbox --unread --tab for-you|following [--follow]`, `inbox read` once handled; `events --types
-  review,comment,ci,mention,merge,push,issue,pull,caisson --follow`, saved with `events subscription
+  review,comment,ci,mention,merge,push,issue,pull,worktree --follow`, saved with `events subscription
   create|list|view|advance|delete`.
 
 ## Not obvious from `--help`
@@ -94,7 +94,7 @@ Retrying the same call, or another route to the same change, never works for the
 - `attachment upload PATH...` prints one `![name](url)` per file; `--sandbox ID` takes the files from a sandbox.
 
 **Waiting**
-- `wait issue N --state open|closed|triage|ready|in-progress|in-review|done|canceled|duplicate`, `wait caisson ID
+- `wait issue N --state open|closed|triage|ready|in-progress|in-review|done|canceled|duplicate`, `wait worktree ID
   --state editing|waiting|review|merged|stopped`; every `wait` takes `--timeout` (default 10m) and `--interval` (5s).
 
 **CI**
@@ -128,7 +128,7 @@ Retrying the same call, or another route to the same change, never works for the
 
 **Sandboxes (`sandbox`, `sb`)**
 - `sandbox create`: `--image`, `--cpus` (2), `--memory MB` (2048), `--disk GB` (5), `--minutes` (1 to 1440, 60),
-  `--network outbound|none`, `--env K=V`, `-R OWNER/REPO --ref R` or `--caisson ID` for `/work` (`--sparse FOLDER`),
+  `--network outbound|none`, `--env K=V`, `-R OWNER/REPO --ref R` or `--worktree ID` for `/work` (`--sparse FOLDER`),
   `--wait SECS` (0 fails at once; past it the sandbox stays queued), `--class borrow` (cheaper, can be taken back),
   `--dry-run`.
 - `--stop files|checkpoint --keep PATH` (up to 16) keeps files, or memory too, past a stop or expiry; `sandbox start
@@ -144,7 +144,7 @@ Retrying the same call, or another route to the same change, never works for the
 - Sailfork runs the hosts; any account with a verified email can use them. `sandbox hosts --org ORG` shows state and
   free room; `no_host` (503) means none has room now.
 - `sandbox secret set NAME --value - --grant OWNER/REPO --org ORG`: an env var in sandboxes started from a granted
-  repository (`-R` or `--caisson`); `--grant` replaces the list.
+  repository (`-R` or `--worktree`); `--grant` replaces the list.
 - Owners: `sandbox settings view|set|export` (`--max-per-member`, `--max-per-org`, `--max-vcpus`, `--max-memory-mb`,
   `--max-minutes`, `--allowed-images`, `--egress none|outbound|host`; with `-R`, `--queue-weight`,
   `--ci-max-running`); `sandbox log --org ORG` lists every command run.
@@ -152,11 +152,11 @@ Retrying the same call, or another route to the same change, never works for the
 **Repositories, mirrors, releases, account**
 - `repo delete` schedules deletion in 14 days (`repo restore`). `repo purge` by a token deletes nothing: the
   repository stays hidden and restorable for at least 30 days (only a browser session purges at once). `repo
-  commit-file PATH -m MSG --file F --branch B` writes one file to a branch with no caisson, under the push rules.
+  commit-file PATH -m MSG --file F --branch B` writes one file to a branch with no worktree, under the push rules.
 - Push rules refuse a `git push` with a named reason (`! [remote rejected] BRANCH (reason)`): secrets, unsigned commits
-  where required, unverified author emails, blocked paths or extensions, file size. Caisson commits are server-signed.
+  where required, unverified author emails, blocked paths or extensions, file size. Worktree commits are server-signed.
 - Search: branch heads only (up to 256), text files under 1 MiB, no vendored, lockfile or minified files, so a
-  caisson's uncommitted edits are not in `search code`. A query is literal (a space is not AND), 256 characters;
+  worktree's uncommitted edits are not in `search code`. A query is literal (a space is not AND), 256 characters;
   regex is Rust (no backreferences); issue and pull request search need `-R`.
 - `search code --mode name` (default) adds the definitions of a one-identifier query and marks uses; `text` is lines
   only; `semantic` and `hybrid` need `-R` and a semantic index an admin turned on (`search semantic-index
@@ -164,7 +164,7 @@ Retrying the same call, or another route to the same change, never works for the
   per-folder `summary`, and an empty one `suggestions` (case, naming style, near names, other branches) with
   `suggested` files. `search tests NAME [--path P --ref R --limit N]` lists tests that cover a symbol, each with a
   run command, plus package commands and CI jobs. `repo cat --outline|--symbol NAME` reads definitions only.
-- In flight: `touching` takes an exact name and scans the newest 100 pull requests and 100 caissons; a collision is a
+- In flight: `touching` takes an exact name and scans the newest 100 pull requests and 100 worktrees; a collision is a
   likely break, not a built one; `conflicts` with `checked: 0` is still working. Risk adds 25 per sensitive path
   (`auth`, `billing`, `migrations`, `payments`, `secrets`, `permissions`; `.sailfork/risk-paths` replaces them), takes
   40 off a verified rename, and is advice only. A push workflow with `# sailfork: integration` builds overlapping pull
@@ -224,24 +224,24 @@ those.
 
 ## MCP toolsets
 
-The working loop has its own tools: `caisson_open`, `caisson_read`, `caisson_grep`, `caisson_edit`, `caisson_test`,
-`caisson_ship`, `repo_read`, `search_code`, `issue_get`, `pull_diff`, `pull_checks`, `pull_feedback`, `ci_logs`,
+The working loop has its own tools: `worktree_open`, `worktree_read`, `worktree_grep`, `worktree_edit`, `worktree_test`,
+`worktree_ship`, `repo_read`, `search_code`, `issue_get`, `pull_diff`, `pull_checks`, `pull_feedback`, `ci_logs`,
 `ci_failures`, `wait`, `batch`, `undo`, `doctor`. Everything else is one tool
 per noun that takes an `action`, written `tool.action` here: `issue` (`next`, `list`, `search`, `related`, `create`,
 `create_batch`, `update`, `claim`, `release`, `start`, `ship`, `close`, `comment`, `comment_update`, `comment_delete`,
-`context`, `ask`, `answer`, `unask`, `promote`, `react`, `attach`, `attach_sandbox_file`), `caisson` (`list`, `status`,
+`context`, `ask`, `answer`, `unask`, `promote`, `react`, `attach`, `attach_sandbox_file`), `worktree` (`list`, `status`,
 `diff`, `commit`, `create_pull`, `stop`, `fork`, `intend`, `scope`, `preview`, `review`, `review_submit`,
-`review_resolve`, `lsp_stop`), `caisson_code`
-(`glob`, `tree`, `symbols`, `symbol_refs`, `ast_grep`, `lsp`), `caisson_change` (`write`, `batch`, `patch`, `delete`,
+`review_resolve`, `lsp_stop`), `worktree_code`
+(`glob`, `tree`, `symbols`, `symbol_refs`, `ast_grep`, `lsp`), `worktree_change` (`write`, `batch`, `patch`, `delete`,
 `bash`, `ast_rewrite`, `lsp_rename`), `pull`, `ci`, `repo`, `label`, `milestone`, `sandbox`, `inflight`, `feed`,
 `held` (held requests and the inbox) and `account`. Each grouped tool's description lists its actions, and every action with a one-line description is in the action
 catalog at https://sailfork.com/docs/mcp#action-catalog. The old one-tool-per-action names
 (`issue_close`, `pull_merge`) still answer when called directly or inside `batch`, but are no longer listed.
 
-`sailfork mcp` serves `core` (the working loop) unless given `--toolsets core,caissons,issues,pulls,ci,repos,drydock,
+`sailfork mcp` serves `core` (the working loop) unless given `--toolsets core,worktrees,issues,pulls,ci,repos,sandboxes,
 context` or `all`; `--read-only` drops every action that changes something. A grouped tool offers only the actions
-the toolsets serve. Outside `core`: every `sandbox` action (`drydock`); `inflight`, `feed` and `held` (`context`);
-the caisson preview, fork, intend, status, symbol, LSP, AST and delete actions; pull review, revert, stack,
+the toolsets serve. Outside `core`: every `sandbox` action (`sandboxes`); `inflight`, `feed` and `held` (`context`);
+the worktree preview, fork, intend, status, symbol, LSP, AST and delete actions; pull review, revert, stack,
 ledger and GitHub actions; ci rerun, dispatch, cancel, artifacts and check runs; issue react, attach, comment edits and
 batch create; repo notes, purge, commit ledger and attestation, merge queue and changelog.
 

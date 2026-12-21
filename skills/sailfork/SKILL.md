@@ -1,12 +1,12 @@
 ---
 name: sailfork
-description: Pull request, issue and CI work on Sailfork through the `sailfork` CLI (alias `sf`) or the `sailfork mcp` tools. Use when working on an issue or pull request so its progress stays visible live, looking up a `sailfork` command or flag, setting someone up on Sailfork (sign-in, organization, invitations, first repository, import from GitHub), picking up an issue, opening or reviewing a pull request, reading why CI failed, merging, running code in a sandbox or opening a preview link, sharing .env files or setting CI and sandbox secrets, mirrors and releases, on a Sailfork-hosted repository. Editing files without a checkout is the separate `caisson` skill.
+description: Pull request, issue and CI work on Sailfork through the `sailfork` CLI (alias `sf`) or the `sailfork mcp` tools. Use when working on an issue or pull request so its progress stays visible live, looking up a `sailfork` command or flag, setting someone up on Sailfork (sign-in, organization, invitations, first repository, import from GitHub), picking up an issue, opening or reviewing a pull request, reading why CI failed, merging, running code in a sandbox or opening a preview link, sharing .env files or setting CI and sandbox secrets, mirrors and releases, on a Sailfork-hosted repository. Editing files without a checkout is the separate `worktree` skill.
 ---
 
 # Pull requests, issues and CI on Sailfork
 
 This skill runs everything around a change: the issue, progress, the pull request, CI, review and merge. The change
-itself, made on the server with no checkout, is the `caisson` skill; `sailfork issue start N` and `sailfork issue
+itself, made on the server with no checkout, is the `worktree` skill; `sailfork issue start N` and `sailfork issue
 ship N` wrap both ends. Every read, search, edit and test goes through Sailfork: a clone on the machine is a stale
 copy, so leave it untouched unless the user asks for `--local`. Most commands have an MCP tool of the same name, but
 `sailfork mcp` serves only `core` unless started with `--toolsets all`, and `env`, secrets, mirrors, releases, orgs
@@ -25,7 +25,7 @@ Silence alone is no reason to restart a command. Check the final exit code.
 
 - **Wait, never poll.** Block once in a background shell instead of re-running `pr view`, `ci view` or `issue view`:
   `sailfork wait pr N --checks|--review|--merged|--conflicts|--push`, `wait run ID`, `wait issue N --state done`,
-  `wait held ID`, `wait caisson ID --state editing`, or `events --follow --pr N|--issue N --json` (resume with
+  `wait held ID`, `wait worktree ID --state editing`, or `events --follow --pr N|--issue N --json` (resume with
   `--since CURSOR`; `events subscription create NAME` keeps the cursor across sessions). Exit 0 met, 1 failed, 12
   timed out (run it again). Over MCP use `wait` (`kind`: pr_checks, pr_merged, pr_review, run, caisson, issue, held)
   or a subscription; never `sleep` or loop on `issue_get` or `pull_get`.
@@ -43,7 +43,7 @@ Silence alone is no reason to restart a command. Check the final exit code.
   `env set KEY=-` read stdin; `env keys` shows names, never values.
 - Commands that destroy something take `--dry-run` first and need `--yes`: deletes of repositories, branches, tokens,
   keys, labels, milestones, notes, releases, secrets, caches, mirrors and sandboxes, plus `sandbox stop`, `ci cancel`,
-  `caisson stop` and `migrate cancel|switch`. `mirror overwrite` force-pushes to another host: only after the user says
+  `worktree stop` and `migrate cancel|switch`. `mirror overwrite` force-pushes to another host: only after the user says
   yes to it, with `--confirm REPO` ([`REFERENCE.md`](REFERENCE.md), Fix a stuck mirror). `repo delete` only schedules
   deletion for 14 days (`repo restore`).
 - A wrong comment, label, status change, close, merge (while the base has not moved), deleted branch or file, or
@@ -60,14 +60,14 @@ Silence alone is no reason to restart a command. Check the final exit code.
    touching files, `issue related --paths P --query Q` shows what earlier work decided and tried there, and `inflight touching NAME`
    which open work already changes it. Done when you have read every region you change and its callers.
 2. **Open the pull request.** `sailfork pr create --fill --draft --issue N --reviewer HANDLE` (returns the open one for
-   the branch); from a caisson, `caisson ship ID -m "..." --closes N`. A branch `issue/N-...` closes #N on merge;
+   the branch); from a worktree, `worktree ship ID -m "..." --closes N`. A branch `issue/N-...` closes #N on merge;
    partial or stacked work says `--refs N` (a `Refs #N` line) so only the last piece closes it. `attachment upload
    FILE` (or `--sandbox ID PATH`) prints markdown for a screenshot or log.
 3. **Watch CI.** `sailfork wait pr N --checks --timeout 30m`. Failed: `ci failures --pr N` (failed steps, `file:line`
    errors), `ci seen "ERROR TEXT"` (earlier failures with that text and the run that fixed them), `ci logs RUN
    --job JOB --grep error`, `ci rerun RUN --failed`. Green: `pr ready N`.
-4. **Get a second read.** In a caisson, its review packet (`caisson` skill); it posts as a comment, never an
-   approval, and `caisson ship` asks nobody. Ask a person with `pr edit N --reviewer HANDLE` (one reviewer per pull
+4. **Get a second read.** In a worktree, its review packet (`worktree` skill); it posts as a comment, never an
+   approval, and `worktree ship` asks nobody. Ask a person with `pr edit N --reviewer HANDLE` (one reviewer per pull
    request; a draft asks nobody until `pr ready`). Approvals count by account: an agent on the author's account is a
    self-review, which never counts toward required approvals. Any later push makes a review stale.
 5. **Answer review.** `wait pr N --review` in the background; `pr feedback N` lists open threads with their code.
@@ -76,7 +76,7 @@ Silence alone is no reason to restart a command. Check the final exit code.
 6. **Merge, only when asked.** `pr merge N --auto` merges once checks pass, keeping the reviewed head, as the person
    who set it; with a merge queue a direct merge is refused and `--auto` queues it (`queue status`). A token never
    merges past the queue or a code owner (`bypass_needs_person`). A refused merge lists every unmet rule in one
-   409: read it. Never mergeable without a person: a pull request that adds a database migration, one with a caisson
+   409: read it. Never mergeable without a person: a pull request that adds a database migration, one with a worktree
    write still held, and a refactor-claimed one that removes a `pub` item or route, edits a shipped migration or
    turns a check red. From a clone, `pr merge` exits 10 when local commits are unpushed: push them, or `--force`.
    First `inflight conflicts --pull N` and `inflight risk --pull N`: merge the lower-risk or upstream change first.
@@ -116,16 +116,16 @@ holds the issue, and every watcher you started is stopped.
 
 ## Run code, previews and secrets
 
-Testing a change is `caisson test` or `repo test` (`caisson` skill). Start a sandbox yourself for a server that must
+Testing a change is `worktree test` or `repo test` (`worktree` skill). Start a sandbox yourself for a server that must
 stay up, a script against a branch, a preview link for a person, or a shell kept between calls.
 
-- **Run:** `sandbox create -R OWNER/REPO --ref B --image node:22 --minutes 60 --json --jq .id` (`--caisson ID` runs
+- **Run:** `sandbox create -R OWNER/REPO --ref B --image node:22 --minutes 60 --json --jq .id` (`--worktree ID` runs
   your uncommitted edits), `sandbox exec ID -- 'cmd'` (exits with the command's code), `sandbox delete ID --yes` when
   done. Sailfork runs the hosts: `no_host` (503) means none has room now, so retry or raise `--wait`.
 - **Size it from evidence:** before `sandbox create`, `sandbox advice` names smaller sizes and idle sandboxes that
   would cost less; `sandbox usage ID` shows one sandbox's peak against what it reserves. MCP: `sandbox` actions
   `advice` and `usage`; the default local `sailfork mcp` lists no sandbox tool, so start it with
-  `--toolsets core,drydock` (hosted `/mcp` has it).
+  `--toolsets core,sandboxes` (hosted `/mcp` has it).
 - **Servers and links:** `sandbox service start ID --name web --command 'npm run dev'` keeps it up and restarts it on
   a crash (`service logs ID web`); `sandbox expose ID 3000` gives a person a link (at most 480 minutes, can be held).
   `sandbox ps ID` finds an old server first. Anyone with the link can open it until `sandbox unexpose`.
@@ -147,7 +147,7 @@ small ones get reviewed and land faster. There is no depth limit.
 - **Issues:** `issue create --parent N`, `--blocked-by M` where one must land first; `issue list --parent N`, `issue
   view N` for relations, `issue edit N --parent P|--no-parent` to move one. People see the tree on the work graph,
   `/<owner>/<repo>/graph?focus=issue-N`.
-- **Pull requests:** one per leaf issue, `pr create --onto PR --issue N` (from a caisson, `--base` the branch below);
+- **Pull requests:** one per leaf issue, `pr create --onto PR --issue N` (from a worktree, `--base` the branch below);
   each must build and pass alone. `pr stack PR` prints the tree.
 - **In order, not in parallel,** when pieces change the same files or the same generated output (an SDK, a lockfile,
   a docs page): `--blocked-by` and a stack. `inflight touching NAME` shows overlap before starting.
