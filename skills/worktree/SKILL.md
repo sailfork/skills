@@ -133,7 +133,10 @@ Silence alone is no reason to restart a command. Check the final exit code.
    package `fmt` script) and saves what they change, then its `[check]` commands: a failing check answers 409 with
    the command and its last 40 lines before anything is committed, so fix and ship again. So does no machine with
    room within 60 s: wait and ship again. A formatter that exits non-zero commits as is and says so in `formatNote`,
-   so read it; `cargo fmt -p` formats the whole package. `--no-format` and `--no-check` (MCP `format: false`, `check: false`) skip them. The
+   so read it; `cargo fmt -p` formats the whole package. `--no-format` and
+   `--no-check` (MCP `format: false`, `check: false`) skip them. Use `format: false` only for a commit that is not
+   going to CI yet: an unformatted file fails it, and `ship` opens the pull request that starts it. `formatNote`
+   names each file that was not formatted, with its command. The
    server signs the commit (you stay author; keep its `Sailfork-*` trailers) and applies the branch's push rules
    (secrets, blocked paths, file size). `ship` is safe to repeat after a timeout: it reuses the open pull request, so
    never open one by hand. A write still held blocks the merge until a person decides. Done when you have given the
