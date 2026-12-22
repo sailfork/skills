@@ -94,7 +94,11 @@ Silence alone is no reason to restart a command. Check the final exit code.
    file). Give the fix as `--changes FILE`
    (MCP `changes`) in the same call so each fix-and-test pass is one call. A nonzero exit is the test result, not a
    tool failure. Run passes one after another and scope them with `--affected`: the machine and its `/work` carry
-   build output into the next pass, so each one rebuilds only what changed. To see a page the change serves (a
+   build output into the next pass, so each one rebuilds only what changed. When a CI job has a `sandbox-check`
+   and you would run that check anyway before opening the pull request, commit, then run
+   `sailfork worktree test ID --job JOB` (MCP `job`): it uses a new machine, and its last line says
+   "CI can take this pass for `JOB` when a pull request opens on this commit." or why it probably cannot. Do not use it between fixes, for a pull request that is already open, or for a check nobody needs
+   before CI. To see a page the change serves (a
    screenshot, a phone-width check, a click through a form), run the test on the Playwright image, which has Chromium
    (REFERENCE.md, Browser), rather than installing a browser. A command that writes files you want to keep (a code
    generator, a formatter, a lockfile update) runs with `--save`, which saves what it changed in `/work` back into
