@@ -76,8 +76,9 @@ Silence alone is no reason to restart a command. Check the final exit code.
    the user; `sailfork wait worktree ID --state editing` returns once a person decides. Two approaches worth comparing:
    `sf wt fork ID`, then ship one with `--stop-forks`. Local files to add (a fixture, a generated asset):
    `sf wt put ID PATHS --to PREFIX` uploads them, skipping unchanged ones. Someone pushed to your branch:
-   the next write or commit adopts those commits; a path both changed makes the commit 409 with the paths, so
-   `restore` it (take theirs) or write it again. Prefer `lsp-rename` and `ast-rewrite` for mechanical changes: the
+   the next write or commit adopts those commits; a path both changed makes the commit 409 with the paths, however
+   often you saved it since the push, as your edit hides theirs. Copy your version, `restore` the path to see theirs,
+   then write yours again or leave theirs. Prefer `lsp-rename` and `ast-rewrite` for mechanical changes: the
    ledger records them as verified operations, so a reviewer reads only your hand edits, a rename-only pull request
    can need fewer approvals, and its risk score drops.
 5. **Verify in one call per pass.** Every edit answers with its diff, so never read the file back. After editing, run

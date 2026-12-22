@@ -84,7 +84,7 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
 | 409 merged or stopped | Worktree takes no more changes | Open a new one |
 | 412 | `--if-match` stale, or a line-number insert or an LSP rename whose file moved under it | Re-read (`--etag`), retry |
 | 409 on commit or ship naming a command | A `[check]` command failed; nothing was committed, the formatters' changes are saved | Fix the files, run it again |
-| 409 on commit naming paths | Commits pushed to the branch changed the same paths; the edits are kept | `restore` a path (take theirs) or write it again |
+| 409 on commit naming paths | Commits pushed to the branch changed the same paths; the edits are kept, and hide the pushed version until you restore | Copy your version, `restore` the path to see theirs, then write yours again or leave theirs |
 | `bash`: changed while the script ran | A file moved under the script; nothing was saved | Run it again |
 | 413 | A file over 64 MiB, or over 12 GiB of uncommitted edits in the worktree | Leave it out, or commit and continue |
 | 422 | Bad range, pattern, regex, glob or shape | Fix the call |
