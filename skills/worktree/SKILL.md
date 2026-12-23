@@ -9,7 +9,8 @@ A worktree is a branch plus an overlay of uncommitted edits on the Sailfork serv
 is cloned. Reach it through the `worktree_*` MCP tools or `sailfork worktree` (`sf wt`); the steps are the same. The
 worktree is the only copy you work on: reads, searches, edits and tests all go through it (or through `repo` and
 `search` before one is open), and a clone that happens to sit on the machine stays untouched.
-`sf wt <command> --help` has the flags, the MCP tools carry their own schemas, and [REFERENCE.md](REFERENCE.md) has
+`sf wt <command> --help` has the flags, the MCP tools carry their own schemas (both match the server you talk to, so
+believe them over this text; https://sailfork.com/docs/caissons.md is the current guide), and [REFERENCE.md](REFERENCE.md) has
 the edit and batch shapes, every server answer and how sandboxes behave. On the CLI, one `sailfork` command per call,
 with `-R owner/repo` instead of `cd`.
 
@@ -47,7 +48,9 @@ Silence alone is no reason to restart a command. Check the final exit code.
    opening). Fixed: `**/migrations/**` always asks and `.sailfork/**` is always `never`; by default `**/*.env` is
    `never` and `infra/**` asks; the first matching rule wins. Rules guard worktree writes only, not `git push`. Need a
    path outside the scope later: `sf wt open --branch <its branch> --scope <path>` widens it (only its holder or an
-   admin). A 409 at the live-worktree cap (8 by default) names the ones holding slots: stop one of yours (`sf wt list`,
+   admin). `scopeOverlaps` in the answer names live worktrees on the same paths: look at them first, since an owner can turn
+   an overlap into a refusal. A 409 at the live-worktree cap (8 by default) names the ones holding slots, and `agent_share`
+   means your own token reached its share: stop one of yours (`sf wt list`,
    `sf wt stop ID --yes`) or ask the user. A worktree with no write for 120 minutes stops by itself, keeping its branch
    and edits (`sf wt open --branch B --carry-edits` picks them up), unless it has an open pull request or a running
    sandbox. **A worktree is not private:** anyone who can read the repository sees its edits and its `bash` scripts
@@ -58,9 +61,9 @@ Silence alone is no reason to restart a command. Check the final exit code.
    path:line:col` asks the language server (it runs on a Sandbox machine and needs the `sandbox` scope). Read several
    files in one `worktree_read` with `paths` (up to 100), never one call per file. To understand a file without reading
    it whole, `sf wt cat ID PATH --outline` lists its definitions with line ranges and `--symbol NAME` prints one
-   (`mode: outline` and `symbol` over MCP; `sf repo cat` the same before a worktree). A repeated read answers only the
-   lines not served yet or changed since (`fresh: true` for the whole file), and an edit's answer carries its diff, so
-   do not read it back. A read can end with notes naming an open pull request, a live worktree, a rule or a recorded
+   (`mode: outline` and `symbol` over MCP; `sf repo cat` the same before a worktree). Working alone, MCP
+   `fresh: false` skips lines already served and shows what changed. An edit's answer carries its diff, so do not read it
+   back. A read can end with notes naming an open pull request, a live worktree, a rule or a recorded
    decision that touches the code: read them before editing. For a symbol, use
    `worktree_code.symbol_refs` or `worktree_code.symbols` before a grep loop.
 4. **Change with the smallest tool.** One region: an edit (exact text, regex, insert after a line, or a definition by name: `symbol` with
@@ -68,7 +71,7 @@ Silence alone is no reason to restart a command. Check the final exit code.
    still applies when it matches once, and the answer says `fuzzy`: check the diff. Several regions or
    files: one batch or a unified diff (`sf wt apply ID --patch fix.patch`), all or nothing. New file or rewrite: a
    write. Rename: `mv`; take back: `restore`. Across many files by syntax: `ast-rewrite`; a symbol rename:
-   `lsp-rename`; a script: `sf wt bash ID '<script>'` (sed, awk, rg, jq, git and `sg -p PATTERN -l LANG` answer
+   `lsp-rename`; a script: `sf wt bash ID '<script>'` (sed, awk, rg, jq, yq, git and `sg -p PATTERN -l LANG` answer
    with no machine; one that calls python3, node or another real program runs in your machine on the worktree, up
    to 60 s). Dry-run anything that spans files or uses a regex. After a mistaken write, `sailfork undo` (24 hours)
    beats rewriting by hand.
@@ -81,10 +84,10 @@ Silence alone is no reason to restart a command. Check the final exit code.
    then write yours again or leave theirs. Prefer `lsp-rename` and `ast-rewrite` for mechanical changes: the
    ledger records them as verified operations, so a reviewer reads only your hand edits, a rename-only pull request
    can need fewer approvals, and its risk score drops.
-5. **Verify in one call per pass.** Every edit answers with its diff, so never read the file back. After editing, run
+5. **Verify in one call per pass.** After editing, run
    `sf wt check ID` (MCP `worktree_check`) once: it formats the changed files and saves the result, then runs the
-   repository's `[check]` and `[lint]` commands on the crates and packages you touched, and answers one result per
-   command with every error. Fix them all, then test once; never chain `cargo fmt`, `cargo clippy` and the tests as
+   repository's `[check]` and `[lint]` commands on the crates and packages you touched, checks your added lines against the
+   repository's and organization's rules, and answers one result per command with every error. Fix them all, then test once; never chain `cargo fmt`, `cargo clippy` and the tests as
    separate `sf wt test` calls, which shows one lint per run. Run tests on your
    edits with `sf wt test ID -- '<cmd>'`: it runs in your machine on the worktree, in the image and size the
    repository's `.sailfork/workspace.toml` sets, and there is nothing to keep or stop. Leave `--image`, `--cpus` and
@@ -93,7 +96,11 @@ Silence alone is no reason to restart a command. Check the final exit code.
    bare and installs its tools again: get the file committed before the first build (REFERENCE.md, No workspace
    file). Give the fix as `--changes FILE`
    (MCP `changes`) in the same call so each fix-and-test pass is one call. A nonzero exit is the test result, not a
-   tool failure. Run passes one after another and scope them with `--affected`: the machine and its `/work` carry
+   tool failure. For a long pass, `--async` (MCP
+   `async: true`) answers a job id and its `org` at once: `sf wait job ID --org ORG` (MCP `wait`, kind `job`, with `org`)
+   blocks until it ends, `sf job logs ID --org ORG` prints it, and `sf job list --worktree ID` (MCP `worktree.jobs`) finds
+   it again. Run passes one after another and
+   scope them with `--affected`: the machine and its `/work` carry
    build output into the next pass, so each one rebuilds only what changed. When a CI job has a `sandbox-check`
    and you would run that check anyway before opening the pull request, commit, then run
    `sailfork worktree test ID --job JOB` (MCP `job`): it uses a new machine, and its last line says

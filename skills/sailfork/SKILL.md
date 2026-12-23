@@ -8,10 +8,15 @@ description: Pull request, issue and CI work on Sailfork through the `sailfork` 
 This skill runs everything around a change: the issue, progress, the pull request, CI, review and merge. The change
 itself, made on the server with no checkout, is the `worktree` skill; `sailfork issue start N` and `sailfork issue
 ship N` wrap both ends. Every read, search, edit and test goes through Sailfork: a clone on the machine is a stale
-copy, so leave it untouched unless the user asks for `--local`. Most commands have an MCP tool of the same name, but
-`sailfork mcp` serves only `core` unless started with `--toolsets all`, and `env`, secrets, mirrors, releases, orgs
-and tokens are CLI only. [`REFERENCE.md`](REFERENCE.md) has every command, the CLI to MCP map, exit codes, scopes and
-what `--help` does not say.
+copy, so leave it untouched unless the user asks for `--local`. Most commands have an MCP tool, written `tool.action`
+here (`pull.merge` is the `pull` tool with `action: "merge"`). Both `sailfork mcp` and the hosted `/mcp` list only
+`core` unless asked for more, and env values, secrets, mirrors, releases and tokens are CLI only.
+[`REFERENCE.md`](REFERENCE.md) has every command, the CLI to MCP map, exit codes, scopes and what `--help` does not say.
+
+**When this text and Sailfork disagree, Sailfork is right.** `sailfork <command> --help` and the MCP tool list match the
+server you talk to. https://sailfork.com/llms.txt lists every docs page (add `.md` to a page's address to read it as
+Markdown), and `sailfork changelog` says what is new. `sailfork upgrade`, then `sailfork skill install`, brings the current
+skills.
 
 ## Waiting in Codex
 
@@ -27,9 +32,10 @@ Silence alone is no reason to restart a command. Check the final exit code.
   `sailfork wait pr N --checks|--review|--merged|--conflicts|--push`, `wait run ID`, `wait issue N --state done`,
   `wait held ID`, `wait worktree ID --state editing`, or `events --follow --pr N|--issue N --json` (resume with
   `--since CURSOR`; `events subscription create NAME` keeps the cursor across sessions). Exit 0 met, 1 failed, 12
-  timed out (run it again). Over MCP use `wait` (`kind`: pr_checks, pr_merged, pr_review, run, caisson, issue, held)
-  or a subscription; never `sleep` or loop on `issue_get` or `pull_get`.
-- Keep progress in `issue.context` (state, decisions, tried, verified, next), current as you go, not in your head.
+  timed out (run it again). Over MCP use `wait` (`kind`: pr_checks, pr_merged, pr_review, pr_conflicts, pr_push, run,
+  job, caisson, issue, ask, held) or a subscription; never `sleep` or loop on `issue_get` or `pull.get`.
+- Keep progress in `issue.context` (state, decisions, tried, next), current as you go, not in your head. Sailfork adds
+  what was verified by itself, from the worktree tests and checks that pass.
 - One `sailfork` command per call: `-R owner/repo` instead of `cd`, `--jq` instead of pipes; several independent ones
   go in one `sailfork batch` (one per line, eight at a time, not atomic). `--json` for data (a failure is one stderr
   object with `code`, `hint`, `retryable`), `--summary` to compact a view. Stuck: `sailfork doctor --json`.
@@ -67,8 +73,8 @@ Silence alone is no reason to restart a command. Check the final exit code.
    errors), `ci seen "ERROR TEXT"` (earlier failures with that text and the run that fixed them), `ci logs RUN
    --job JOB --grep error`, `ci rerun RUN --failed`. Green: `pr ready N`.
 4. **Get a second read.** In a worktree, its review packet (`worktree` skill); it posts as a comment, never an
-   approval, and `worktree ship` asks nobody. Ask a person with `pr edit N --reviewer HANDLE` (one reviewer per pull
-   request; a draft asks nobody until `pr ready`). Approvals count by account: an agent on the author's account is a
+   approval, and `worktree ship` asks nobody. Ask a person with `pr edit N --ask HANDLE` (repeat it for several,
+   `team:SLUG` for a team; a draft asks nobody until `pr ready`). Approvals count by account: an agent on the author's account is a
    self-review, which never counts toward required approvals. Any later push makes a review stale.
 5. **Answer review.** `wait pr N --review` in the background; `pr feedback N` lists open threads with their code.
    Reply `pr comment N --reply-to THREAD --body ...`, fix, `pr thread resolve --mine`. Reviewing another's: `pr diff
@@ -84,15 +90,17 @@ Silence alone is no reason to restart a command. Check the final exit code.
    or `--take head|base`; never `--take base` on a file the pull request changed on purpose (it drops the change
    silently), only on generated files, then regenerate.
    **Held for a person:** in an organization a merge, auto-merge, stack merge or preview link can answer `HELD FOR A
-   PERSON` (exit 11) with an id. Nothing happened and you cannot approve it: tell the user (Settings, Agent requests),
+   PERSON` (exit 11) with an id. Nothing happened and you cannot approve it: tell the user (the Agent requests page),
    `wait held ID --timeout 1h`, and on exit 0 run the same command again; exit 1 is declined, for 24 hours on every
-   head. An approval covers that exact head: a push, `update-branch` or rebase after it holds the merge again.
+   head. An approval covers that exact head: a push, `update-branch` or rebase after it holds the merge again, unless the
+   organization lets approvals follow the pull request.
    Personal repositories are never held. A merge needs the `repo:merge` scope.
 
 ## Track the work live
 
-People follow an agent on the issue timeline, the pull request and `/agents`. Issue status follows the work; never set
-it by hand.
+People follow an agent on the issue timeline, the pull request and the repository's Agents page
+(`/<owner>/<repo>/agents`: every live agent with its issue, worktree and what waits on a person). Issue status follows
+the work; never set it by hand.
 
 | Moment | Command |
 | --- | --- |
@@ -100,12 +108,12 @@ it by hand.
 | Pick work | `issue next --claim --json` or `issue create`; read it with `brief N` |
 | Before the first edit | `issue claim N --minutes 120`; renew the same way under 15 minutes left |
 | Plan, milestone, blocker, scope change | `issue comment N --update --body "Done: ...; next: ..."` |
-| What the next worker would rediscover | `issue context N --state ... --decision ... --tried ... --verified ... --file P --next ...` |
+| What the next worker would rediscover | `issue context N --state ... --decision ... --tried ... --file P --next ...` |
 | A fact every later session needs | `note add "..."` (400 characters); `note edit ID` when stale |
-| Blocked on a person | `issue ask N --kind single --text "Which ...?" --options a --options b --recommended a` (or `multi`, `text`); the answer comes back in the issue's context |
+| Blocked on a person | `issue ask N --kind single --text "Which ...?" --options a --options b --recommended a` (or `multi`, `text`); `wait ask N ID` in the background returns the answer, which is also in the issue's context |
 | Blocked on issue B | `wait issue B --state done` in the background, `issue subscribe B` |
 | First commit pushed | `pr create --fill --draft --issue N` |
-| Stopping without merging | `issue context N --state ... --next ...`, then `issue release N --note "Done: ...; left: ..."` |
+| Stopping without merging | `issue context N --state ... --next ...`, then `issue release N --note "Done: ...; left: ..."`; add `--handoff` to leave the live worktree, uncommitted edits included, for the next claim (`wait issue N --state handoff` waits for one) |
 
 A claim's `409 ... held by another session` is your own token's other session; a closed, blocked or epic issue is
 also refused: pick another. `issue start` and `issue comment --update` return `overlaps` with similar in-flight work:
@@ -138,11 +146,12 @@ stay up, a script against a branch, a preview link for a person, or a shell kept
 
 - **Run:** `sandbox create -R OWNER/REPO --ref B --image node:22 --minutes 60 --json --jq .id` (`--worktree ID` runs
   your uncommitted edits), `sandbox exec ID -- 'cmd'` (exits with the command's code), `sandbox delete ID --yes` when
-  done. Sailfork runs the hosts: `no_host` (503) means none has room now, so retry or raise `--wait`.
+  done. Sailfork runs the hosts: `no_host` (503) means none has room now, so retry or raise `--wait`. A refusal that says
+  to request hosted compute is a person's step: Settings, CI, Request hosted compute.
 - **Size it from evidence:** before `sandbox create`, `sandbox advice` names smaller sizes and idle sandboxes that
-  would cost less; `sandbox usage ID` shows one sandbox's peak against what it reserves. MCP: `sandbox` actions
-  `advice` and `usage`; the default local `sailfork mcp` lists no sandbox tool, so start it with
-  `--toolsets core,sandboxes` (hosted `/mcp` has it).
+  would cost less; `sandbox usage ID` shows one sandbox's peak against what it reserves. MCP: `sandbox.advice` and
+  `sandbox.usage`; the default connection lists no sandbox tool, so start `sailfork mcp --toolsets core,sandboxes` or
+  connect at `/mcp/x/core,sandboxes`.
 - **Servers and links:** `sandbox service start ID --name web --command 'npm run dev'` keeps it up and restarts it on
   a crash (`service logs ID web`); `sandbox expose ID 3000` gives a person a link (at most 480 minutes, can be held).
   `sandbox ps ID` finds an old server first. Anyone with the link can open it until `sandbox unexpose`.
@@ -172,11 +181,12 @@ small ones get reviewed and land faster. There is no depth limit.
 
 ## Fill every field
 
-An issue with no priority, labels or estimate cannot be triaged or picked by `issue next`. Give each field a real
-value: labels from `label list` (one `area:*` and one type, never a near-duplicate), priority
+After an issue assigned to you as its agent, `issue next` goes by priority and takes one without a priority last; one
+with no labels or estimate is hard to triage. Give each field
+a real value: labels from `label list` (one `area:*` and one type, never a near-duplicate), priority
 `urgent|high|medium|low`, estimate `1|2|3|5|8`, assignee, `--milestone` from `milestone list`, `--due YYYY-MM-DD`,
 `--parent` and `--blocked-by`; the body says what is wrong, how to reproduce and what done looks like. Labels must
-exist (MCP `create_missing_labels: true` makes them), and `issue_create` returns `similar` open issues (`dry_run:
+exist (MCP `create_missing_labels: true` makes them), and `issue.create` returns `similar` open issues (`dry_run:
 true` checks first): check them before filing a duplicate. `issue list --priority none` finds the gaps and `issue
 edit N` fills them. A pull request takes its fields from the issue it closes.
 
@@ -199,5 +209,5 @@ edit N` fills them. A pull request takes its fields from the issue it closes.
 
 When the person asks, or Sailfork itself got in the way (an unclear error, a missing tool or flag, a Sailfork bug) and
 they agree: `sailfork feedback --message TEXT --kind bug|confusing|missing|idea|praise|other --context "command,
-owner/repo, error"` (MCP `submit_feedback`). It goes to the Sailfork team as the signed-in account, five an hour at
+owner/repo, error"` (MCP `account.feedback`). It goes to the Sailfork team as the signed-in account, five an hour at
 most; credential-shaped text is refused. A bug in the user's repository is an `issue create` there instead.

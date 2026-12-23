@@ -21,7 +21,7 @@ Retrying the same call, or another route to the same change, never works for the
 
 | Answer | Meaning | Do |
 | --- | --- | --- |
-| exit 11, 202 `HELD FOR A PERSON` | A merge, preview or `ask` write waits for a person | Tell the user, `wait held ID`, run it again on 0 |
+| exit 11, 202 `HELD FOR A PERSON` | A merge, preview or `ask` write waits for a person | Tell the user, with `approvalUrl` when the answer has one. A merge or preview: `wait held ID`, and run it again on 0. A worktree write: the approval applies it, so wait and never send it again |
 | 403 `held_declined` | A person declined it; holds 24 hours on every head | Tell the user |
 | 403 `bypass_needs_person` | Merging past the queue or a code owner | Only a person in the browser |
 | 403 `agent_policy` | The org set agents read-only or stopped, or the token is older than its limit | Tell the user |
@@ -31,15 +31,15 @@ Retrying the same call, or another route to the same change, never works for the
 | 409 merge rules not met | Lists every unmet rule: approvals, threads, a required check, owners, a held write | Fix what it lists |
 | exit 10 on `pr merge` | Local commits the pull request lacks | `git push`, or `--force` to merge without them |
 | 409 `idempotency_in_progress` | The same request is still running | Wait a second, retry once |
-| 429 `Retry-After` | Writes: 30 comments, issues, PRs or reviews a minute and 200 mentions, assignments or review asks an hour, per person; MCP 600 requests a minute; code search 30 a minute | Wait, retry once, then double the wait; never in parallel |
+| 429 `Retry-After` | Writes: 30 comments, issues, PRs or reviews a minute and 200 mentions, assignments or review asks an hour, per person; MCP a minute per token: 600 on Free, 6,000 on Team, 60,000 on Enterprise; code search 120 a minute | Wait, retry once, then double the wait; never in parallel |
 | 503 on a search | A query over 2 seconds | Narrow it |
 
 ## Context and coordination
 
-- **Start on one item:** `brief N` (MCP `work_context`): body, comments, threads with their code and failed checks in
+- **Start on one item:** `brief N` (MCP `account.work_context`): body, comments, threads with their code and failed checks in
   one call. `issue view N` (MCP `issue_get`) adds relations and the timeline.
 - **Issue context**, the handoff the next worker reads first: `issue context N` reads it; `--state`, `--decision`,
-  `--tried`, `--verified`, `--file PATH`, `--next`, `--question` / `--answered`, `--branch`, `--visibility
+  `--tried`, `--file PATH`, `--next`, `--question` / `--answered`, `--branch`, `--visibility
   private|team|repo` write it, `--clear` starts over. Update it at each milestone, not only at the end.
 - **What earlier work found:** `issue related --paths P --query Q`, ranked decisions, dead ends and proofs.
 - **Work graph:** `/<owner>/<repo>/graph?focus=issue-7` (or `focus=pull-12`) draws parents, sub-issues, blockers, what
@@ -64,11 +64,15 @@ Retrying the same call, or another route to the same change, never works for the
 
 **Issues and notes**
 - `issue claim --minutes` takes 5 to 1440; claiming again renews.
+- `issue next --preview` shows what you would get without taking it (it needs an agent token that can write);
+  `--delegated` takes a ready issue under the organization's delegation rules, one at a time, for 5 to 60 minutes.
 - `issue create --batch FILE` files many at once, all or none; `{{ref}}` placeholders link them.
 - `issue close --reason done|wont-do|duplicate` (`--duplicate-of N`); `issue reopen` undoes it.
 - `issue ask N --kind single|multi|text --text Q --options a --options b --recommended a` (2 to 10 options, `--other
   true` adds free text); the answer comes back in the issue's context (`asks`); `issue unask N ID` withdraws it.
-- Notes: 400 characters each, 30 per repository, 4,000 in all; credential-shaped text is refused.
+- Notes: 400 characters each, 30 per repository, 4,000 in all; credential-shaped text is refused. With `--path GLOB` a
+  note is a rule for those paths, and `--check REGEX --level blocking` fails `worktree check` and the pull request's
+  `rules` check when an added line matches. `org rule add` does the same across an organization's repositories (owners).
 
 **Pull requests and merging**
 - `pr create --onto` excludes `--base`; `pr merge --stack` excludes `--keep-branch` and `--match-head-commit` and
@@ -86,6 +90,9 @@ Retrying the same call, or another route to the same change, never works for the
   `--match-head-commit` takes 7 or more hex characters.
 - Owners: `OWNERS` or `CODEOWNERS` (`.github/`, the root, then `docs/`) read from the base branch, so a pull request
   cannot change who approves it; a direct push to an owned path is refused unless the pusher owns it.
+- `stack submit` pushes each commit above the base to its own branch and opens or updates one pull request per commit,
+  bottom-up (for Jujutsu, Sapling or one local branch).
+- `pr standing N` says whether each passing check still holds on the tree that would land.
 - Stacks: after the bottom merges, its branch is deleted and the next retargets; one that does not carry over cleanly
   needs `pr edit N --base B`. A push to any level, or closing one, cancels a pending stack merge.
 - `pr revert N [--also M]` opens one revert pull request (`repo:write` is enough); 409 when later changes touch the
@@ -94,14 +101,20 @@ Retrying the same call, or another route to the same change, never works for the
 - `attachment upload PATH...` prints one `![name](url)` per file; `--sandbox ID` takes the files from a sandbox.
 
 **Waiting**
-- `wait issue N --state open|closed|triage|ready|in-progress|in-review|done|canceled|duplicate`, `wait worktree ID
-  --state editing|waiting|review|merged|stopped`; every `wait` takes `--timeout` (default 10m) and `--interval` (5s).
+- `wait issue N --state open|closed|triage|ready|in-progress|in-review|done|canceled|duplicate|handoff`, `wait worktree
+  ID --state editing|waiting|review|merged|stopped`, `wait job ID --org OWNER` (a check started with `--async`), `wait ask N ID` (exit
+  1 when the question is taken back); every `wait` takes `--timeout` (default 10m) and `--interval` (5s).
+- `listen --for ... [--pr N | --issue N] [--until first]` prints one line per event, for a hook or a monitor.
 
 **CI**
 - `ci list --pr N|--branch B --status pass|fail|running --workflow W`; `ci view ID --exit-status`; `ci logs ID --job J
   --step S --tail N --grep T --follow`; `ci rerun ID --failed` or `--job J` (that job and what needs it).
 - `ci seen TEXT [--limit N]` (3 characters or more) lists past failed runs whose error or failed test message holds
   the text, newest first, each with `fixedBy`: the first later green run of that job and the pull requests between.
+- `ci open RUN --job J --command 'cmd'` opens the failed commit in a sandbox and runs a command there; with no
+  room yet it answers the sandbox id and has run nothing, so `sandbox exec` once it starts. `ci tests ID` lists
+  the tests that disappeared, got skipped or started failing against the base; `ci test --name N` shows one test's history
+  and whether it is flaky; `ci suspects ID` names the merges a red default branch could blame.
 - `ci run WORKFLOW --ref R -f key=value` starts a `workflow_dispatch` workflow (`--json` gives the id for `wait run`).
 - `ci artifacts ID --download NAME -o PATH`; `ci caches --key PREFIX --ref R`, `ci caches delete ID|--all --yes`.
 - `ci secret set NAME --value -`: `--environment NAME` limits it to jobs declaring it, on default-branch runs and tags
@@ -142,7 +155,10 @@ Retrying the same call, or another route to the same change, never works for the
   P|--port N`.
 - `sandbox expose ID PORT --minutes M` (1 to 480) prints a check token once (header `X-Sailfork-Preview-Check`); three
   links per sandbox; can be held for a person. `sandbox previews ID`, `sandbox unexpose ID PREVIEW`.
-- Sailfork runs the hosts; any account with a verified email can use them. `sandbox hosts --org ORG` shows state and
+- `sandbox resize ID --cpus N --memory MB` changes a running one in place; `sandbox persist ID` keeps it until a person
+  runs `sandbox release ID --force`.
+- Sailfork runs the hosts. Until billing starts, a new account asks once under Settings, CI, Request hosted compute.
+  `sandbox hosts --org ORG` shows state and
   free room; `no_host` (503) means none has room now.
 - `sandbox secret set NAME --value - --grant OWNER/REPO --org ORG`: an env var in sandboxes started from a granted
   repository (`-R` or `--worktree`); `--grant` replaces the list.
@@ -150,7 +166,13 @@ Retrying the same call, or another route to the same change, never works for the
   `--max-minutes`, `--allowed-images`, `--egress none|outbound|host`; with `-R`, `--queue-weight`,
   `--ci-max-running`); `sandbox log --org ORG` lists every command run.
 
+**Dependency alerts**
+- `dependency alert list [--state open|fixed|dismissed --severity S]`, `dependency alert packages`, `dependency
+  alert org --org ORG`; `dependency alert dismiss ID --reason R` and `dependency alert reopen ID`; `dependency advisory view CODE` looks up a CVE, GHSA or RUSTSEC code. All
+  need write access. MCP: the `dependency_*` tools, in `context`.
+
 **Repositories, mirrors, releases, account**
+- `repo transfer` is refused for every token: a person moves a repository in its Settings, Transfer or delete.
 - `repo delete` schedules deletion in 14 days (`repo restore`). `repo purge` by a token deletes nothing: the
   repository stays hidden and restorable for at least 30 days (only a browser session purges at once). `repo
   commit-file PATH -m MSG --file F --branch B` writes one file to a branch with no worktree, under the push rules.
@@ -258,12 +280,11 @@ those.
 ## MCP toolsets
 
 The working loop has its own tools: `worktree_open`, `worktree_read`, `worktree_grep`, `worktree_edit`, `worktree_test`,
-`worktree_ship`, `repo_read`, `search_code`, `issue_get`, `pull_diff`, `pull_checks`, `pull_feedback`, `ci_logs`,
-`ci_failures`, `wait`, `batch`, `undo`, `doctor`. Everything else is one tool
-per noun that takes an `action`, written `tool.action` here: `issue` (`next`, `list`, `search`, `related`, `create`,
+`worktree_check`, `worktree_ship`, `repo_read`, `search_code`, `issue_get`, `wait`, `batch`, `undo`, `doctor`, and so do
+patch series (`series_get`, `series_apply`, `series_reply`, `series_send`). Almost everything else is one tool per noun that takes an `action`, written `tool.action` here: `issue` (`next`, `list`, `search`, `related`, `create`,
 `create_batch`, `update`, `claim`, `release`, `start`, `ship`, `close`, `comment`, `comment_update`, `comment_delete`,
-`context`, `ask`, `answer`, `unask`, `promote`, `react`, `attach`, `attach_sandbox_file`), `worktree` (`list`, `status`,
-`diff`, `commit`, `create_pull`, `stop`, `fork`, `intend`, `scope`, `preview`, `review`, `review_submit`,
+`context`, `ask`, `answer`, `unask`, `promote`, `react`, `attach`, `attach_sandbox_file`), `worktree` (`list`, `jobs`,
+`status`, `diff`, `commit`, `create_pull`, `stop`, `fork`, `join`, `leave`, `intend`, `scope`, `preview`, `review`, `review_submit`,
 `review_resolve`, `lsp_stop`), `worktree_code`
 (`glob`, `tree`, `symbols`, `symbol_refs`, `ast_grep`, `lsp`), `worktree_change` (`write`, `batch`, `patch`, `delete`,
 `bash`, `ast_rewrite`, `lsp_rename`), `pull`, `ci`, `repo`, `label`, `milestone`, `sandbox`, `inflight`, `feed`,
@@ -271,15 +292,20 @@ per noun that takes an `action`, written `tool.action` here: `issue` (`next`, `l
 catalog at https://sailfork.com/docs/mcp#action-catalog. The old one-tool-per-action names
 (`issue_close`, `pull_merge`) still answer when called directly or inside `batch`, but are no longer listed.
 
-`sailfork mcp` serves `core` (the working loop) unless given `--toolsets core,worktrees,issues,pulls,ci,repos,sandboxes,
-context` or `all`; `--read-only` drops every action that changes something. A grouped tool offers only the actions
-the toolsets serve. Outside `core`: every `sandbox` action (`sandboxes`); `inflight`, `feed` and `held` (`context`);
-the worktree preview, fork, intend, status, symbol, LSP, AST and delete actions; pull review, revert, stack,
-ledger and GitHub actions; ci rerun, dispatch, cancel, artifacts and check runs; issue react, attach, comment edits and
-batch create; repo notes, purge, commit ledger and attestation, merge queue and changelog.
+`sailfork mcp` and the hosted `/mcp` serve `core` (the working loop). For more, start `sailfork mcp --toolsets
+core,worktrees,issues,pulls,ci,repos,sandboxes,context` with the ones you need, or `all`; hosted, connect at
+`/mcp/x/core,sandboxes` or `/mcp/x/all`. `--read-only` drops every action that changes something. A grouped tool offers
+only the actions the toolsets serve, so an action missing from its list needs another toolset: the Toolset column of the
+action catalog says which. Most often that is `sandbox`, `feed`, `held` and the dependency and organization move tools;
+`worktree.preview` and `worktree.fork`; `pull.review`, `pull.revert` and `pull.stack`; `ci.seen`, `ci.dispatch`,
+`ci.cancel` and `ci.artifacts`; and `inflight.risk`, `inflight.symbols` and `inflight.affected`.
 
-CLI only: `env`, `mirror`, `release`, `org`, `migrate`, `token`, `key`, `usage`, `auth`, `ci secret`, `ci caches`,
-`sandbox settings`, `sandbox secret`, `repo edit|fork|access|restore`, `branch`.
+With a default repository (`-R owner/repo`, or started inside a clone) `org` and `repo` can be left out.
+
+CLI only: `env` (MCP `repo.env_keys` lists names), `mirror`, `release`, `org` (its rules are `repo.org_rule_*`), `migrate`
+(an organization's move is `migrate_org_*`), `token`, `key`, `usage`, `auth`, `ci secret`, `ci caches`, `sandbox secret`,
+`repo access|restore`, `branch`. `repo.update` changes one of the about line, visibility and default branch per call, and
+needs `confirm: "owner/repo"` to go public.
 
 ## CLI and MCP names
 
@@ -294,13 +320,14 @@ An MCP tool or action takes the same fields as its command's flags.
 | `issue.ask`, `issue.answer`, `issue.unask` | `issue ask`, `issue answer`, `issue unask` |
 | `label.list`, `label.create`, `label.update`, `label.delete` | `label list`, `label create`, `label edit`, `label delete` |
 | `milestone.list`, `milestone.create`, `milestone.update`, `milestone.delete` | `milestone list`, `milestone create`, `milestone edit`, `milestone delete` |
-| `pull.list`, `pull.get`, `pull_diff`, `pull_checks` | `pr list`, `pr view`, `pr diff`, `pr checks` |
-| `pull.create`, `pull.update`, `pull.comment`, `pull_feedback`, `pull.resolve`, `pull.merge` | `pr create`, `pr edit`, `pr comment`, `pr feedback`, `pr thread resolve`, `pr merge` |
-| `ci.runs`, `ci_failures`, `ci_logs` | `ci list`, `ci failures`, `ci logs` |
-| `ci.tests`, `ci.pull_tests`, `ci.test` | `ci tests`, `ci pull-tests`, `ci test` |
+| `pull.list`, `pull.get`, `pull.diff`, `pull.checks` | `pr list`, `pr view`, `pr diff`, `pr checks` |
+| `pull.create`, `pull.update`, `pull.comment`, `pull.feedback`, `pull.resolve`, `pull.merge` | `pr create`, `pr edit`, `pr comment`, `pr feedback`, `pr thread resolve`, `pr merge` |
+| `pull.update_branch`, `pull.conflicts`, `pull.resolve_conflicts` | `pr update-branch`, `pr conflicts`, `pr resolve` |
+| `ci.runs`, `ci.failures`, `ci.logs`, `ci.open` | `ci list`, `ci failures`, `ci logs`, `ci open` |
+| `ci.tests`, `ci.pull_tests`, `ci.test`, `ci.suspects` | `ci tests`, `ci pull-tests`, `ci test`, `ci suspects` |
 | `ci.pull_unopened` | `ci pull-unopened` |
 | `search_code`, `repo.symbols`, `repo.symbol_refs`, `issue.search` | `search code`, `search symbols`, `repo refs`, `search issues` / `search prs` |
-| `search_tests` (`repo.tests`) | `search tests` |
+| `repo.tests` | `search tests` |
 | `repo.semantic_index`, `repo.semantic_index_update` | `search semantic-index` |
 | `ci.seen` | `ci seen` |
 | `repo.list`, `repo.get`, `repo.create`, `repo.tree`, `repo.glob`, `repo_read`, `repo.log` | `repo list`, `repo view`, `repo create`, `repo tree`, `repo find`, `repo cat`, `repo log` |
@@ -330,5 +357,5 @@ An MCP tool or action takes the same fields as its command's flags.
 - `mirror list|add|edit|pause|resume|sync|remove`, `mirror held|import|overwrite|overwritten|restore`, `mirror pulls
   view|edit`.
 - `skill install [--project]` writes these skills into a project or agent folder; `setup pi|omp`, `hook
-  session-start|session-end` wire Sailfork into an agent; `upgrade [--check|--rollback]`, `uninstall`, `completion
+  session-start|session-end` wire Sailfork into an agent; `mcp doctor` checks the Codex connection; `upgrade [--check|--rollback]`, `uninstall`, `completion
   SHELL`, `help TOPIC` (`exit-codes`, `environment`, `formatting`), `changelog`, `browse`.

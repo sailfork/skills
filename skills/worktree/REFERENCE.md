@@ -5,16 +5,34 @@ Flags: `sf wt <command> --help`; MCP tools carry their own schemas. This file ho
 
 ## Multiple writers
 
-For an immediate commit per file, send `shared: true` when opening a new branch through
-`POST /api/orgs/{owner}/caissons`. The opener joins automatically. Other writers post `{}` or a narrower
-`{"scope":["src/"]}` to `/api/orgs/{owner}/caissons/{id}/holders` with their own credentials.
-Use PUT or DELETE on `/api/orgs/{owner}/caissons/{id}/files/{path}` with the file ETag in `If-Match`.
-Create with PUT and `If-None-Match: *`. On `412 path_changed` reread and reapply before retrying.
-Leave with `DELETE /api/orgs/{owner}/caissons/{id}/holders/me`. Use the default worktree for batches and sandbox saves.
+Normally one key writes in a worktree and another gets `caisson_held_by`. To let several write on one new branch:
+
+1. `sf wt open --shared --title "..." --scope src/` (MCP `worktree_open` with `shared: true`). The opener joins by itself.
+2. Each other writer, with its own key: `sf wt join ID [--scope src/api/]` (MCP `worktree.join`), and `sf wt leave ID` when
+   done.
+3. Every write is one commit at once, and names what it expects: `sf wt write ID PATH --create` for a new file, else
+   `--if-match ETAG` from `sf wt cat ID PATH --etag`. On `412 path_changed` read again and reapply.
+
+`edit`, `commit` and `ship` are refused there: open the pull request with `sf pr create --head BRANCH`. For batches and
+sandbox saves use a normal worktree each.
+
+To hand one worktree to the next worker instead, uncommitted edits included: `sf issue release N --handoff --note "..."`.
+
+## Following unfinished work
+
+When your change needs one that has not landed, track it instead of copying it: `sf wt follow ID SOURCE`, where SOURCE is
+`main` or a worktree id. Main is followed, another worktree only notifies you, and `--verified` takes a revision only after
+a check passed on it. `sf wt dependencies ID` lists them, `adopt` takes the latest revision (or `--revision R`), `verify`
+checks one first, `pin ID SOURCE@REV` holds one, `unfollow` ends it.
 
 ## Every command
 
-`sf wt` is `sailfork worktree`; each MCP tool is `worktree_` plus the command name with `_` for `-`.
+`sf wt` is `sailfork worktree`. Over MCP, `worktree_open`, `worktree_read`, `worktree_grep`, `worktree_edit`,
+`worktree_test`, `worktree_check` and `worktree_ship` are tools of their own. The rest are actions: `worktree` (`list`,
+`jobs`, `status`, `diff`, `commit`, `create_pull`, `stop`, `join`, `leave`, `intend`, `scope`, `review`,
+`review_submit`; with the `worktrees` toolset also `fork`, `preview`, `review_resolve`, `lsp_stop`), `worktree_code`
+(`glob`, `tree`, `symbols`, `symbol_refs`, `ast_grep`, `lsp`) and `worktree_change` (`write`, `batch`, `patch`, `delete`;
+with the toolset `bash`, `ast_rewrite`, `lsp_rename`).
 
 - **Open and find:** `open` (`--scope`, repeatable; `--base`, `--branch`, `--carry-edits` takes over a stopped
   worktree's uncommitted edits; MCP `widen_scope` widens the live worktree on `branch`), `list` (`--state`), `view ID
@@ -24,11 +42,11 @@ Leave with `DELETE /api/orgs/{owner}/caissons/{id}/holders/me`. Use the default 
   one file, not with `--lines`, `--head`, `--tail` or `-n`), `ls`, `find GLOB`, `grep PATTERN [--full]`, `tree`,
   `refs NAME`, `symbols QUERY [--kind]`, `ast-grep PATTERN --lang L`, `lsp ID status|definition|references|hover|diagnostics [path:line:col]`, `lsp-stop`
   (ends the language server sandbox, to restart one that failed), `diff` (everything against the base).
-- **Change:** `edit` (an edits JSON), `replace --old A --new B` (repeat for several; `--regex`, `--all`; `--symbol NAME [--replace body|whole] --new
-  TEXT` swaps a definition, not with `--old`, `--regex` or `--all`), `insert --after N`, `write PATH` (`--create`, `--if-match ETAG`), `mv`, `delete` (alias `rm`), `restore PATH|.`, `apply
+- **Change:** `edit PATH` (opens your editor and writes the file back), `replace --old A --new B` (repeat for several; `--regex`, `--all`; `--symbol NAME [--replace body|whole] --new
+  TEXT` swaps a definition, not with `--old`, `--regex` or `--all`), `insert --after N`, `write PATH` (`--create`, `--if-match ETAG`, `--executable`), `mv`, `delete` (alias `rm`), `restore PATH|.`, `apply
   --file F` or `apply --patch F` (same as `apply-patch`), `bash SCRIPT` (no build; `--dry-run`), `ast-rewrite` and
   `lsp-rename` (both a dry run until `--apply`), `put PATHS --to PREFIX` (local files up), `sync ID [DIR] --open
-  zed|code` (mirror it into a local folder to read in an editor).
+  zed|code` (a local folder kept in step both ways: a save in the editor changes the worktree).
 - **Coordinate:** `intend ID NAME...`, `fork ID`, `scope ID --add PATH...` (widens the live worktree's scope; never
   shrinks it; holder only).
 - **Run:** `test` (`--affected`, `--compare`, `--changes`, `--save`, `--output`, `--env`, `--sparse`), `preview`.
@@ -58,7 +76,8 @@ decision that covers the file.
 ## Batch changes
 
 For `worktree_change.batch`, `sf wt apply ID --file F`, and `changes` / `--changes F` on a test. Each change is `path` plus
-exactly one of `edits`, `content`, `delete: true`, `move_to` / `moveTo` (optional `overwrite`), or `restore: true`.
+exactly one of `edits`, `content`, `delete: true`, `move_to` / `moveTo` (optional `overwrite`), `restore: true` or
+`executable`. `executable: true` (mode 755) or `false` also goes along with `edits` or `content`; left out, the mode stays.
 `delete`, `move_to` and `restore` take folders; `restore` on `""` undoes everything, and on a held path withdraws it.
 Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]}` or a bare array, with REST names:
 
@@ -78,10 +97,11 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
 | 403 `caisson_held_by` | Another key or person opened this worktree | Open your own |
 | 403 `agent_policy`, 402 `agent_change_cap`, 429 | The org set agents read-only or stopped, or a too-old token; its monthly change cap (a batch over it is refused whole); its per-minute limit | Tell the user; for 429 wait `Retry-After` |
 | 403 on a test, review or language server, or `--- sailfork:hidden ---` in a file | Your access is limited to some folders or regions; edits apply inside your regions only | Work within them; a missing file can be hidden, not absent |
+| 403 on `sync` or `open --local` | The organization does not allow local worktrees | Go on with the server tools, or tell the user: an owner can allow them in the Agents settings |
 | 404 | No such file | Find it by glob |
 | 409 `edit N` / `change N` | Matched nothing, several times, or the destination exists; nothing applied | Re-read, resend the whole call |
 | 409 `needs a person's approval` | A batch touched an `ask` path | Send that path alone |
-| 409 merged or stopped | Worktree takes no more changes | Open a new one |
+| 409 merged or stopped | Worktree takes no more changes | Merged: open a new one. Stopped: MCP reopens it with its edits and sends the write again, so use the new id in the answer; on the CLI, `open --branch B --carry-edits` |
 | 412 | `--if-match` stale, or a line-number insert or an LSP rename whose file moved under it | Re-read (`--etag`), retry |
 | 409 on commit or ship naming a command | A `[check]` command failed; nothing was committed, the formatters' changes are saved | Fix the files, run it again |
 | 409 on commit naming paths | Commits pushed to the branch changed the same paths; the edits are kept, and hide the pushed version until you restore | Copy your version, `restore` the path to see theirs, then write yours again or leave theirs |
@@ -91,14 +111,15 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
 
 ## Sandboxes (`worktree test`, `repo test`)
 
-- They run on Sailfork's Sandbox hosts; nobody registers or sets up a host, and every account with a verified email
-  can run them. `sailfork sandbox hosts --org ORG` shows each host's state and free room.
+- They run on Sailfork's Sandbox hosts; nobody registers or sets up a host. Until billing starts, a new account
+  asks once under Settings, CI, Request hosted compute. `sailfork sandbox hosts --org ORG` shows each host's state and free room.
 - `worktree test` runs the base plus your uncommitted edits in `/work` of your machine on the worktree, which Sailfork
   finds or starts; the next run reuses it, re-synced to the worktree first. It goes 10 minutes after its last command
   (or after an idle minute when another of your requests waits for room) and `/work` stays for the next one. A
   machine still waiting for room keeps its place: run the same command again. `repo test` runs a ref as committed, once.
 - The repository's `.sailfork/workspace.toml` sets `image`, `cpus`, `memory_mb`, `disk_gb`, `timeout_seconds`, a
-  `setup` command (at most 7 minutes, run only with the file's image) and `sparse` folders; a flag on the call wins,
+  `setup` command (at most 7 minutes, run only with the file's image) and `sparse` folders (or `"auto"`: the folders the
+  worktree's scope needs, by its package graph); a flag on the call wins,
   and a value your machine does not match replaces it. Its `[format]` and `[check]` tables (glob of changed paths =
   command, with `{files}` and `{crates}` filled in) run on every `commit`, `ship` and `issue ship`; `format = false`
   turns formatting off. Its `[preview]` table (`build`, `start`, `port`, `env`) is what `worktree preview` runs. A
@@ -120,7 +141,7 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
   them under `NOT KEPT`: the next sync from the worktree replaces them, so rerun with `save` to keep them.
 - `--save` saves what the command changed in `/work` back into the worktree when it exits 0 (`--save-on-failure` also
   after a nonzero exit, never after a timeout); ignored files and build output stay out. `--env KEY=VALUE` sets a
-  variable for the command, `--on HOST` and `--label L` pick where it runs, `--dry-run` prints the request.
+  variable for the command, `--on HOST` and `--label L` (MCP `host`, `labels`) pick where it runs, `--dry-run` prints the request.
 - A shell chain goes after `--` as one quoted string, or `--cmd '...'`; MCP `command` runs under `/bin/sh -c`, `argv`
   without a shell.
 - With no `.sailfork/workspace.toml`, the image is `buildpack-deps:noble-scm`: git, curl, python3 without pip; no node,
@@ -129,7 +150,7 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
 - `/work` is a git working tree on the worktree's branch (blobless history, a read-only token for this repository),
   except with `--sparse` or no network.
 - One sandbox may use at most half of a shared host's vCPUs; a bigger request is refused or placed elsewhere.
-- Waits up to `--wait` (default 60, at most 600) for room; a machine still waiting keeps its place for the next call.
+- Waits up to `--wait` (default 60, at most 600; MCP `wait_seconds`, 15 minutes when left out) for room; a machine still waiting keeps its place for the next call.
   Answers from the host side: `no_host` (503, none has room: retry), `host_offline` (its host dropped: retried within
   the grace period), `quota_exceeded` (429 too many at once, 422 over the size or minutes the org allows),
   `image_not_allowed` and `egress_blocked` (an owner's `sandbox settings`: tell the user).
@@ -156,8 +177,7 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
 ## No workspace file
 
 A repository with no `.sailfork/workspace.toml` gives every machine the bare default image at 2 vCPU and 2 GB, and
-each way around that on the call costs time again on every machine. In one repository this made 37 machines in 11
-hours, 40 to 125 s of installs on each new one, and an 11 minute wait for room.
+each way around that on the call costs time again on every machine.
 
 - A machine's root disk is new on every start. What a command installs outside `/work` (apt packages, rustup, bun, a
   database server) goes with the machine; only `/work` and the dependency cache stay. `setup` and `[runner]` are the
