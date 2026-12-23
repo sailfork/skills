@@ -141,10 +141,14 @@ Silence alone is no reason to restart a command. Check the final exit code.
    rather than merging the generated text. Then `sf wt ship ID -m "why" --closes N` commits and opens the pull request
    in one call (`sf wt commit` and `sf wt pr` are the two halves), and the `sailfork` skill takes over. Every commit
    first runs the repository's formatters (`[format]` in `.sailfork/workspace.toml`, or the detected `cargo fmt` /
-   package `fmt` script) and saves what they change, then its `[check]` commands: a failing check answers 409 with
-   the command and its last 40 lines before anything is committed, so fix and ship again. So does no machine with
-   room within 60 s: wait and ship again. A formatter that exits non-zero commits as is and says so in `formatNote`,
-   so read it; `cargo fmt -p` formats the whole package. `--no-format` and
+   package `fmt` script) and saves what they change, then runs its `[check]` commands. If any check is pending,
+   the whole batch gets up to 10 minutes for a host, 2 minutes per command and 15 minutes total. If the machine is
+   unavailable or the batch runs out of time, the call returns 409 without committing. A check that exits non-zero
+   also returns 409 with the command and its last 40 lines, so fix and ship again.
+   If only formatters remain, commit and ship wait up to 5 s for a host. That counts toward 60 s across all rounds.
+   If no machine is available or time runs out, the commit goes ahead unformatted. Read `formatNote` for the reason
+   and affected files. It also reports a formatter that exits non-zero without blocking the commit.
+   `cargo fmt -p` formats the whole package. `--no-format` and
    `--no-check` (MCP `format: false`, `check: false`) skip them. Use `format: false` only for a commit that is not
    going to CI yet: an unformatted file fails it, and `ship` opens the pull request that starts it. `formatNote`
    names each file that was not formatted, with its command. The
