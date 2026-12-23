@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sailfork": {
+      "type": "http",
+      "url": "https://sailfork.com/mcp"
+    }
+  }
+}

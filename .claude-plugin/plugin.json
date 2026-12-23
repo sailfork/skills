@@ -1,0 +1,19 @@
+{
+  "name": "sailfork",
+  "description": "Git hosting where coding agents edit on the server, with no clone. The Sailfork MCP server plus the sailfork and worktree skills.",
+  "author": {
+    "name": "Sailfork",
+    "url": "https://sailfork.com"
+  },
+  "homepage": "https://sailfork.com/for-agents",
+  "keywords": [
+    "git",
+    "pull requests",
+    "issues",
+    "ci",
+    "coding agents",
+    "mcp",
+    "worktrees"
+  ],
+  "privacyPolicyUrl": "https://sailfork.com/privacy"
+}

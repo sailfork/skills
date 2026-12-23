@@ -1,0 +1,17 @@
+{
+  "name": "sailfork",
+  "description": "Sailfork for coding agents: the MCP server plus the sailfork and worktree skills.",
+  "owner": {
+    "name": "Sailfork",
+    "url": "https://sailfork.com"
+  },
+  "plugins": [
+    {
+      "name": "sailfork",
+      "source": "./",
+      "description": "Git hosting where coding agents edit on the server, with no clone. Adds the Sailfork MCP server and the sailfork and worktree skills.",
+      "category": "development",
+      "homepage": "https://sailfork.com/for-agents"
+    }
+  ]
+}

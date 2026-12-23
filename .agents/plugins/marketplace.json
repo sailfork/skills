@@ -1,0 +1,20 @@
+{
+  "name": "sailfork",
+  "interface": {
+    "displayName": "Sailfork"
+  },
+  "plugins": [
+    {
+      "name": "sailfork",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
