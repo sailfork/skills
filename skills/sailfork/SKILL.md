@@ -1,6 +1,6 @@
 ---
 name: sailfork
-description: Pull request, issue and CI work on Sailfork through the `sailfork` CLI (alias `sf`) or the `sailfork mcp` tools. Use when working on an issue or pull request so its progress stays visible live, looking up a `sailfork` command or flag, setting someone up on Sailfork (sign-in, organization, invitations, first repository, import from GitHub), picking up an issue, opening or reviewing a pull request, reading why CI failed, merging, running code in a sandbox or opening a preview link, sharing .env files or setting CI and sandbox secrets, mirrors and releases, on a Sailfork-hosted repository. Editing files without a checkout is the separate `worktree` skill.
+description: Pull request, issue and CI work on Sailfork through the `sailfork` CLI (alias `sf`) or the `sailfork mcp` tools. Use when working on an issue or pull request so its progress stays visible live, looking up a `sailfork` command or flag, setting someone up on Sailfork (sign-in, organization, invitations, first repository, import from GitHub), picking up an issue, opening or reviewing a pull request, reading why CI failed, merging, running code in a sandbox or opening a preview link, sharing .env files or setting CI and sandbox secrets, mirrors and releases, giving an agent its own key or working with one, on a Sailfork-hosted repository. Editing files without a checkout is the separate `worktree` skill.
 ---
 
 # Pull requests, issues and CI on Sailfork
@@ -113,6 +113,23 @@ read them before going on. Issue context masks credential-shaped text and is vis
 (`--visibility private|team|repo`). An `issue.stop` or `issue.lapse` event means a person stopped you or the lease
 ran out: stop and read the thread. Done when a reader with no context can tell what is done, what is next and who
 holds the issue, and every watcher you started is stopped.
+
+## Agent keys
+
+An agent can run on a key of its own, with named repositories and branches and an end time.
+
+- **Your limits:** `sailfork whoami` (MCP `account.whoami`, or `agent` in `GET /api/me`).
+- **Start a helper:** `sailfork agent start NAME -- COMMAND`, narrowed with `--repo`, `--issue`, `--paths`,
+  `--branches` or `--for`. The key is removed when the command ends. A helper of an agent is never wider than it and
+  ends with it. No MCP tool starts one.
+- **List and remove:** `agent list`, `agent remove NAME` (MCP `account.agent_list`, `account.agent_remove`).
+- **A key reads and writes only its repositories and moves only its branches.** It cannot make tokens or change
+  settings, and an agent cannot merge; ask the person who started it. With path limits publish with `git push`:
+  worktree and API commits are refused.
+- **Tools that filter the environment** need `SAILFORK_CHARTER`, `SAILFORK_TOKEN`, `SAILFORK_HOST` and
+  `SAILFORK_CHARTER_GIT_ORIGIN` (when set) passed on (Codex MCP: `env_vars`).
+- **Ended** (`this agent has ended; stop`, or 401 from the API or git): stop and tell your person. Never sign in,
+  make a token or unset these variables.
 
 ## Run code, previews and secrets
 

@@ -190,6 +190,38 @@ Retrying the same call, or another route to the same change, never works for the
 - `X-Sailfork-Agent` and the attribution labels are labels, not proof of identity; a plain `git push` is unmarked.
   With the org's "Track agent work" off there are no leases or agent marks.
 
+## Agent keys
+
+`sailfork agent start NAME [flags] -- COMMAND` runs the command with a new key and removes it when the command ends,
+also after Ctrl-C. After `SIGKILL` the key stays live until its end time.
+
+| Flag | Default |
+| --- | --- |
+| `--repo OWNER/NAME` (repeatable, up to 100) | The current repository |
+| `--issue N` (in the first repository) | None |
+| `--branches GLOB` (repeatable) | `issue/N-*` with `--issue`, else `agent/**`; a helper gets its parent's |
+| `--paths GLOB` (repeatable) | Any path; a helper gets its parent's |
+| `--for` (`2h`, an RFC 3339 time or `YYYY-MM-DD`; at most 30 days) | 8 hours; a helper, its parent's end |
+
+- `agent list` shows your live agents, or for an agent itself and its helpers. `agent remove NAME|ID` also removes the
+  agent's helpers. An organization's owner adds `--org ORG` to both, and can remove an agent whose repositories all
+  belong to the organization.
+- The command's environment holds `SAILFORK_CHARTER` (the name), `SAILFORK_TOKEN` (the key), `SAILFORK_HOST` and,
+  when Git has its own host, `SAILFORK_CHARTER_GIT_ORIGIN`. With `SAILFORK_CHARTER` set and no usable key, `sailfork`
+  stops instead of using a saved sign-in. A tool that drops all of them falls back to that sign-in, so pass them on.
+  Codex, in `~/.codex/config.toml`:
+
+  ```toml
+  [mcp_servers.sailfork]
+  command = "sailfork"
+  args = ["mcp"]
+  env_vars = ["SAILFORK_CHARTER", "SAILFORK_TOKEN", "SAILFORK_HOST", "SAILFORK_CHARTER_GIT_ORIGIN"]
+  ```
+
+- The key is not a sandbox: the command still runs as the person on their machine.
+- For an agent with no `sailfork` on its machine, `POST /api/charters` answers the key once, `GET /api/charters` lists
+  and `DELETE /api/charters/{id}` removes.
+
 ## Fix a stuck mirror
 
 Needs admin on the repository and a token with `repo:admin`, which the default `auth login` leaves out and a hosted MCP
