@@ -290,7 +290,7 @@ patch series (`series_get`, `series_apply`, `series_reply`, `series_send`). Almo
 (`glob`, `tree`, `symbols`, `symbol_refs`, `ast_grep`, `lsp`), `worktree_change` (`write`, `batch`, `patch`, `delete`,
 `bash`, `ast_rewrite`, `lsp_rename`), `pull`, `ci`, `repo`, `label`, `milestone`, `sandbox`, `inflight`, `feed`,
 `held` (held requests and the inbox) and `account`. Each grouped tool's description lists its actions, and every action with a one-line description is in the action
-catalog at https://sailfork.com/docs/mcp#action-catalog. The old one-tool-per-action names
+catalog at https://sailfork.com/docs/mcp-tools#action-catalog. The old one-tool-per-action names
 (`issue_close`, `pull_merge`) still answer when called directly or inside `batch`, but are no longer listed.
 
 `sailfork mcp` and the hosted `/mcp` serve `core` (the working loop). For more, start `sailfork mcp --toolsets
