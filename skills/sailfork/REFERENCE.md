@@ -172,7 +172,8 @@ Retrying the same call, or another route to the same change, never works for the
   need write access. MCP: the `dependency_*` tools, in `context`.
 
 **Repositories, mirrors, releases, account**
-- `repo transfer` is refused for every token: a person moves a repository in its Settings, Transfer or delete.
+- `repo transfer --to ORG` moves the person's own repository into an organization they belong to; ask them first. A
+  repository that an organization owns answers 403 with the page where a person moves it.
 - `repo delete` schedules deletion in 14 days (`repo restore`). `repo purge` by a token deletes nothing: the
   repository stays hidden and restorable for at least 30 days (only a browser session purges at once). `repo
   commit-file PATH -m MSG --file F --branch B` writes one file to a branch with no worktree, under the push rules.
