@@ -130,6 +130,8 @@ An agent can run on a key of its own, with named repositories and branches and a
 - **Start a helper:** `sailfork agent start NAME -- COMMAND`, narrowed with `--repo`, `--issue`, `--paths`,
   `--branches` or `--for`. The key is removed when the command ends. A helper of an agent is never wider than it and
   ends with it. No MCP tool starts one.
+- **Machines:** an agent's key runs `worktree test` only when its person gave it `--machine-minutes` (`machineMinutes`
+  in `agent list`). On 429 `agent_limit` wait for the time it names or tell your person; do not start another agent.
 - **List and remove:** `agent list`, `agent remove NAME` (MCP `account.agent_list`, `account.agent_remove`).
 - **A key reads and writes only its repositories and moves only its branches.** It cannot make tokens or change
   settings, and an agent cannot merge; ask the person who started it. With path limits, pushes, commits and

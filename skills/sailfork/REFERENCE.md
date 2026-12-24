@@ -224,11 +224,17 @@ also after Ctrl-C. After `SIGKILL` the key stays live until its end time.
 | `--issue N` (in the first repository) | None |
 | `--branches GLOB` (repeatable) | `issue/N-*` with `--issue`, else `agent/**`; a helper gets its parent's |
 | `--paths GLOB` (repeatable) | Any path; a helper gets its parent's |
+| `--machine-minutes N` (each UTC day, its helpers included) | No machines, for a helper too; at most its parent's |
 | `--for` (`2h`, an RFC 3339 time or `YYYY-MM-DD`; at most 30 days) | 8 hours; a helper, its parent's end |
 
 - `agent list` shows your live agents, or for an agent itself and its helpers. `agent remove NAME|ID` also removes the
   agent's helpers. An organization's owner adds `--org ORG` to both, and can remove an agent whose repositories all
   belong to the organization.
+- With machine minutes an agent runs `worktree test`, and runs in and reads the sandboxes it started; it ends one with
+  `sandbox delete ID --yes`, not `sandbox stop`. It cannot create or list others, publish a port, use saved secrets or
+  run a test in the background. A minute is one on 2 vCPUs with 4 GiB, so a larger machine uses them faster. For a new
+  start, each machine that is already on counts for at least five minutes. At the limit a start is refused with 429
+  `agent_limit` until 00:00 UTC and its machines stop, up to about 15 seconds late.
 - The command's environment holds `SAILFORK_CHARTER` (the name), `SAILFORK_TOKEN` (the key), `SAILFORK_HOST` and,
   when Git has its own host, `SAILFORK_CHARTER_GIT_ORIGIN`. With `SAILFORK_CHARTER` set and no usable key, `sailfork`
   stops instead of using a saved sign-in. A tool that drops all of them falls back to that sign-in, so pass them on.
