@@ -291,8 +291,8 @@ The working loop has its own tools: `worktree_open`, `worktree_read`, `worktree_
 patch series (`series_get`, `series_apply`, `series_reply`, `series_send`). Almost everything else is one tool per noun that takes an `action`, written `tool.action` here: `issue` (`next`, `list`, `search`, `related`, `create`,
 `create_batch`, `update`, `claim`, `release`, `start`, `ship`, `close`, `comment`, `comment_update`, `comment_delete`,
 `context`, `ask`, `answer`, `unask`, `promote`, `react`, `attach`, `attach_sandbox_file`), `worktree` (`list`, `jobs`,
-`status`, `diff`, `commit`, `create_pull`, `stop`, `fork`, `join`, `leave`, `intend`, `scope`, `preview`, `review`, `review_submit`,
-`review_resolve`, `lsp_stop`), `worktree_code`
+`status`, `diff`, `commit`, `create_pull`, `stop`, `fork`, `join`, `leave`, `intend`, `scope`, `dependencies`,
+`dependencies_change`, `preview`, `review`, `review_submit`, `review_resolve`, `lsp_stop`), `worktree_code`
 (`glob`, `tree`, `symbols`, `symbol_refs`, `ast_grep`, `lsp`), `worktree_change` (`write`, `batch`, `patch`, `delete`,
 `bash`, `ast_rewrite`, `lsp_rename`), `pull`, `ci`, `repo`, `label`, `milestone`, `sandbox`, `inflight`, `feed`,
 `held` (held requests and the inbox) and `account`. Each grouped tool's description lists its actions, and every action with a one-line description is in the action

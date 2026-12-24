@@ -23,14 +23,15 @@ To hand one worktree to the next worker instead, uncommitted edits included: `sf
 When your change needs one that has not landed, track it instead of copying it: `sf wt follow ID SOURCE`, where SOURCE is
 `main` or a worktree id. Main is followed, another worktree only notifies you, and `--verified` takes a revision only after
 a check passed on it. `sf wt dependencies ID` lists them, `adopt` takes the latest revision (or `--revision R`), `verify`
-checks one first, `pin ID SOURCE@REV` holds one, `unfollow` ends it.
+checks one first, `pin ID SOURCE@REV` holds one, `unfollow` ends it. Over MCP: `worktree.dependencies` lists them and
+`worktree.dependencies_change` takes the other verbs as its `action`.
 
 ## Every command
 
 `sf wt` is `sailfork worktree`. Over MCP, `worktree_open`, `worktree_read`, `worktree_grep`, `worktree_edit`,
 `worktree_test`, `worktree_check` and `worktree_ship` are tools of their own. The rest are actions: `worktree` (`list`,
-`jobs`, `status`, `diff`, `commit`, `create_pull`, `stop`, `join`, `leave`, `intend`, `scope`, `review`,
-`review_submit`; with the `worktrees` toolset also `fork`, `preview`, `review_resolve`, `lsp_stop`), `worktree_code`
+`jobs`, `status`, `diff`, `commit`, `create_pull`, `stop`, `join`, `leave`, `intend`, `scope`, `dependencies`,
+`dependencies_change`, `review`, `review_submit`; with the `worktrees` toolset also `fork`, `preview`, `review_resolve`, `lsp_stop`), `worktree_code`
 (`glob`, `tree`, `symbols`, `symbol_refs`, `ast_grep`, `lsp`) and `worktree_change` (`write`, `batch`, `patch`, `delete`;
 with the toolset `bash`, `ast_rewrite`, `lsp_rename`).
 
