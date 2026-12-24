@@ -132,8 +132,8 @@ An agent can run on a key of its own, with named repositories and branches and a
   ends with it. No MCP tool starts one.
 - **List and remove:** `agent list`, `agent remove NAME` (MCP `account.agent_list`, `account.agent_remove`).
 - **A key reads and writes only its repositories and moves only its branches.** It cannot make tokens or change
-  settings, and an agent cannot merge; ask the person who started it. With path limits publish with `git push`:
-  worktree and API commits are refused.
+  settings, and an agent cannot merge; ask the person who started it. With path limits, pushes, commits and
+  worktree writes that change any other path are refused, and so is a worktree fork.
 - **Tools that filter the environment** need `SAILFORK_CHARTER`, `SAILFORK_TOKEN`, `SAILFORK_HOST` and
   `SAILFORK_CHARTER_GIT_ORIGIN` (when set) passed on (Codex MCP: `env_vars`).
 - **Ended** (`this agent has ended; stop`, or 401 from the API or git): stop and tell your person. Never sign in,
