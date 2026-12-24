@@ -348,7 +348,8 @@ An MCP tool or action takes the same fields as its command's flags.
 - `org list|view|members`, `org invites list|revoke|accept|decline`.
 - `migrate repos|start|status|retry|bring|cancel|switch`; `migrate installations|orgs` list the GitHub App
   installations Sailfork can read and the accounts and organizations under each.
-- `repo create|list|view|clone|edit|fork|forks|delete|restore|purge`, `repo tree`, `repo find GLOB`, `repo compare`;
+- `repo create|list|view|clone|edit|fork|forks|delete|restore|purge`, `repo tree`, `repo find GLOB`, `repo compare`,
+  `repo archive [FOLDER]` (one `tar.gz` or `zip`);
   `branch list|delete`; `commit view|prs|ledger SHA`.
 - `pr checkout N` (a local branch), `pr draft|ready`, `pr close|reopen`, `pr threads [--unresolved]`, `pr thread
   resolve|unresolve`, `pr ledger N` (the operations and checks behind each commit), `pr github view|send N`,
