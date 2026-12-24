@@ -42,19 +42,20 @@ Silence alone is no reason to restart a command. Check the final exit code.
    what you are about to change and names live work already on them. It refuses nothing; each call replaces the set
    and an empty one withdraws it; over MCP, `worktree.intend` does the same. Done when you can name the files you will
    change and nothing in flight holds them.
-2. **Open with the narrowest scope**, or reuse an id the task gives: `sf wt open --title "..." --scope src/api/`
-   (a folder ends in `/`, `--scope ""` is the whole repository). The answer includes the owner's path rules: `never`
-   paths refuse writes, `ask` paths hold each write for a person (`sf wt policy -R OWNER/REPO` shows them before
-   opening). Fixed: `**/migrations/**` always asks and `.sailfork/**` is always `never`; by default `**/*.env` is
-   `never` and `infra/**` asks; the first matching rule wins. Rules guard worktree writes only, not `git push`. Need a
-   path outside the scope later: `sf wt open --branch <its branch> --scope <path>` widens it (only its holder or an
-   admin). `scopeOverlaps` in the answer names live worktrees on the same paths: look at them first, since an owner can turn
-   an overlap into a refusal. A 409 at the live-worktree cap (8 by default) names the ones holding slots, and `agent_share`
-   means your own token reached its share: stop one of yours (`sf wt list`,
+2. **Open with the narrowest scope**, or reuse an id the task gives: `sf wt open --title "..." --scope src/api/` (a
+   folder ends in `/`, `--scope ""` is the whole repository). Every command and tool then takes its id, its address
+   (`I-5/caisson-2`) or, with no issue, its name (`c-brisk-otter`); say the address or name to people. The answer
+   includes the owner's path rules: `never` paths refuse writes, `ask` paths hold each write for a person (`sf wt policy
+   -R OWNER/REPO` shows them before opening). Fixed: `**/migrations/**` always asks and `.sailfork/**` is always
+   `never`; by default `**/*.env` is `never` and `infra/**` asks; the first matching rule wins. Rules guard worktree
+   writes only, not `git push`. Need a path outside the scope later: `sf wt open --branch <its branch> --scope <path>`
+   widens it (only its holder or an admin). `scopeOverlaps` in the answer names live worktrees on the same paths: look
+   at them first, since an owner can turn an overlap into a refusal. A 409 at the live-worktree cap (8 by default) names
+   the ones holding slots, and `agent_share` means your own token reached its share: stop one of yours (`sf wt list`,
    `sf wt stop ID --yes`) or ask the user. A worktree with no write for 120 minutes stops by itself, keeping its branch
    and edits (`sf wt open --branch B --carry-edits` picks them up), unless it has an open pull request or a running
-   sandbox. **A worktree is not private:** anyone who can read the repository sees its edits and its `bash` scripts
-   and output, so never put a secret in either.
+   sandbox. **A worktree is not private:** anyone who can read the repository sees its edits and its `bash` scripts and
+   output, so never put a secret in either.
 3. **Read only what you change.** Find files by glob, code by grep or `sf wt refs` for a symbol, then read a line range
    (numbered when you edit by line). By structure instead of text: `sf wt symbols ID QUERY` finds definitions,
    `sf wt ast-grep ID PATTERN --lang rust` matches syntax, and `sf wt lsp ID definition|references|hover|diagnostics
