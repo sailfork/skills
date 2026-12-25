@@ -222,7 +222,7 @@ also after Ctrl-C. After `SIGKILL` the key stays live until its end time.
 | --- | --- |
 | `--repo OWNER/NAME` (repeatable, up to 100) | The current repository |
 | `--issue N` (in the first repository) | None |
-| `--branches GLOB` (repeatable) | `issue/N-*` with `--issue`, else `agent/**`; a helper gets its parent's |
+| `--branches GLOB` (repeatable) | `issue/N` and `issue/N-*` with `--issue`, else `agent/**`; a helper gets its parent's |
 | `--paths GLOB` (repeatable) | Any path; a helper gets its parent's |
 | `--machine-minutes N` (each UTC day, its helpers included) | No machines, for a helper too; at most its parent's |
 | `--for` (`2h`, an RFC 3339 time or `YYYY-MM-DD`; at most 30 days) | 8 hours; a helper, its parent's end |
