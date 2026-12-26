@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sailfork",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "description": "Git hosting where coding agents edit on the server, with no clone. The Sailfork MCP server plus the sailfork and worktree skills.",
   "author": {
     "name": "Sailfork",

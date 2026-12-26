@@ -340,6 +340,7 @@ An MCP tool or action takes the same fields as its command's flags.
 | `repo.list`, `repo.get`, `repo.create`, `repo.tree`, `repo.glob`, `repo_read`, `repo.log`, `repo.contributors` | `repo list`, `repo view`, `repo create`, `repo tree`, `repo find`, `repo cat`, `repo log`, `repo contributors` |
 | `repo.commit`, `repo.commit_pulls` | `commit view`, `commit prs` |
 | `pull.github_settings`, `pull.github_settings_update` | `mirror pulls view`, `mirror pulls edit` |
+| `repo.github_mark`, `repo.github_mark_update` | `mirror list`, `mirror edit --mark` / `--no-mark` |
 | `account.feedback`, `doctor`, `undo`, `wait`, `batch` | `feedback`, `doctor`, `undo`, `wait`, `batch --file` |
 
 ## Every other command
@@ -362,7 +363,7 @@ An MCP tool or action takes the same fields as its command's flags.
   it before sizing the next `sandbox create`. `sandbox advice`: sizes and idle sandboxes that would cost less.
 - `sandbox list [--all --kind]`, `sandbox view ID`, `sandbox settings view|set|export`, `sandbox secret
   list|set|rm`, `sandbox service start|list|logs|stop`.
-- `mirror list|add|edit|pause|resume|sync|remove`, `mirror held|import|overwrite|overwritten|restore`, `mirror pulls
+- `mirror list|add|edit|pause|resume|sync|remove|footer`, `mirror held|import|overwrite|overwritten|restore`, `mirror pulls
   view|edit`.
 - `skill install [--project]` writes these skills into a project or agent folder; `setup pi|omp`, `hook
   session-start|session-end` wire Sailfork into an agent; `mcp doctor` checks the Codex connection; `upgrade [--check|--rollback]`, `uninstall`, `completion
