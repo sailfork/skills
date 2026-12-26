@@ -337,7 +337,7 @@ An MCP tool or action takes the same fields as its command's flags.
 | `repo.tests` | `search tests` |
 | `repo.semantic_index`, `repo.semantic_index_update` | `search semantic-index` |
 | `ci.seen` | `ci seen` |
-| `repo.list`, `repo.get`, `repo.create`, `repo.tree`, `repo.glob`, `repo_read`, `repo.log` | `repo list`, `repo view`, `repo create`, `repo tree`, `repo find`, `repo cat`, `repo log` |
+| `repo.list`, `repo.get`, `repo.create`, `repo.tree`, `repo.glob`, `repo_read`, `repo.log`, `repo.contributors` | `repo list`, `repo view`, `repo create`, `repo tree`, `repo find`, `repo cat`, `repo log`, `repo contributors` |
 | `repo.commit`, `repo.commit_pulls` | `commit view`, `commit prs` |
 | `pull.github_settings`, `pull.github_settings_update` | `mirror pulls view`, `mirror pulls edit` |
 | `account.feedback`, `doctor`, `undo`, `wait`, `batch` | `feedback`, `doctor`, `undo`, `wait`, `batch --file` |
