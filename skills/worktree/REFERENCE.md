@@ -141,7 +141,11 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
   MCP `full: true` returns all output. Without `save`, a command that changed files in `/work` is answered with
   them under `NOT KEPT`: the next sync from the worktree replaces them, so rerun with `save` to keep them.
 - `--save` saves what the command changed in `/work` back into the worktree when it exits 0 (`--save-on-failure` also
-  after a nonzero exit, never after a timeout); ignored files and build output stay out. `--env KEY=VALUE` sets a
+  after a nonzero exit, never after a timeout); ignored files and build output stay out. A save writes a file only when
+  the worktree still has the version the machine got; otherwise it saves nothing and names the files. An edit in
+  `/work` that a save could not take (a conflict, a file written while it ran) stays there and every answer names it,
+  and a command that would run on such a conflict is refused (`workspace_unsaved_changes`): copy what you need, then run with
+  `--discard` (MCP `discard`), which puts the worktree's files back. `--env KEY=VALUE` sets a
   variable for the command, `--on HOST` and `--label L` (MCP `host`, `labels`) pick where it runs, `--dry-run` prints the request.
 - A shell chain goes after `--` as one quoted string, or `--cmd '...'`; MCP `command` runs under `/bin/sh -c`, `argv`
   without a shell.
