@@ -181,7 +181,8 @@ small ones get reviewed and land faster. There is no depth limit.
   each must build and pass alone. `pr stack PR` prints the tree.
 - **In order, not in parallel,** when pieces change the same files or the same generated output (an SDK, a lockfile,
   a docs page): `--blocked-by` and a stack. `inflight touching NAME` shows overlap before starting.
-- **Landing:** `pr merge TOP --stack` merges bottom-up when asked; the server restacks what is above.
+- **Landing:** `pr merge TOP --stack` lands every open level up to TOP together when asked; the server restacks
+  what is above.
 
 ## Fill every field
 

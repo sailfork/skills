@@ -75,8 +75,8 @@ Retrying the same call, or another route to the same change, never works for the
   `rules` check when an added line matches. `org rule add` does the same across an organization's repositories (owners).
 
 **Pull requests and merging**
-- `pr create --onto` excludes `--base`; `pr merge --stack` excludes `--keep-branch` and `--match-head-commit` and
-  stops at the first failure.
+- `pr create --onto` excludes `--base`; `pr merge --stack` excludes `--keep-branch` and lands every open level
+  together; `--match-head-commit` pins the top one.
 - `pr merge --method merge|squash|rebase|fast-forward` (`repo edit --merge-method` sets the default);
   `--match-head-commit SHA` refuses when the branch moved; `--cancel-auto` drops a pending `--auto`.
 - Held for a person: anyone with write access decides a merge, an org member a preview, never an agent. An approval
@@ -141,7 +141,8 @@ Retrying the same call, or another route to the same change, never works for the
   HANDLE|DEVICE` (re-encrypts without them); `env export DIR` writes what the `age` tool reads.
 
 **Sandboxes (`sandbox`, `sb`)**
-- `sandbox create`: `--image`, `--cpus` (2), `--memory MB` (2048), `--disk GB` (5), `--minutes` (1 to 1440, 60),
+- `sandbox create`: `--image`, `--cpus`, `--memory MB` (with both left out, it starts small and grows with use),
+  `--disk GB` (5), `--minutes` (1 to 1440, 60),
   `--network outbound|none`, `--env K=V`, `-R OWNER/REPO --ref R` or `--worktree ID` for `/work` (`--sparse FOLDER`),
   `--wait SECS` (0 fails at once; past it the sandbox stays queued), `--class borrow` (cheaper, can be taken back),
   `--dry-run`.

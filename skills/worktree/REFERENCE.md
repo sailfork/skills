@@ -49,7 +49,7 @@ with the toolset `bash`, `ast_rewrite`, `lsp_rename`).
   `lsp-rename` (both a dry run until `--apply`), `put PATHS --to PREFIX` (local files up), `sync ID [DIR] --open
   zed|code` (a local folder kept in step both ways: a save in the editor changes the worktree).
 - **Coordinate:** `intend ID NAME...`, `fork ID`, `scope ID --add PATH...` (widens the live worktree's scope; never
-  shrinks it; holder only).
+  shrinks it; its holder or an admin).
 - **Run:** `test` (`--affected`, `--compare`, `--changes`, `--save`, `--output`, `--env`, `--sparse`), `preview`.
 - **Finish:** `review` (`--full`), `review-submit`, `review-resolve ID --finding N --text WHY` (clears a finding;
   under `independent` review your own clearing never counts), `commit`, `pr`, `ship`, `stop ID --yes` (`--reason`,
@@ -115,9 +115,9 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
 - They run on Sailfork's Sandbox hosts; nobody registers or sets up a host. Until billing starts, a new account
   asks once under Settings, CI, Request hosted compute. `sailfork sandbox hosts --org ORG` shows each host's state and free room.
 - `worktree test` runs the base plus your uncommitted edits in `/work` of your machine on the worktree, which Sailfork
-  finds or starts; the next run reuses it, re-synced to the worktree first. It goes 10 minutes after its last command
-  (or after an idle minute when another of your requests waits for room) and `/work` stays for the next one. A
-  machine still waiting for room keeps its place: run the same command again. `repo test` runs a ref as committed, once.
+  finds or starts; the next run reuses it, re-synced to the worktree first. It goes 2 minutes after its last command
+  (10 on a host you enrolled; one idle minute when another of your requests waits for room) and `/work` stays for the
+  next one. A machine still waiting for room keeps its place: run the same command again. `repo test` runs a ref as committed, once.
 - The repository's `.sailfork/workspace.toml` sets `image`, `cpus`, `memory_mb`, `disk_gb`, `timeout_seconds`, a
   `setup` command (at most 7 minutes, run only with the file's image) and `sparse` folders (or `"auto"`: the folders the
   worktree's scope needs, by its package graph); a flag on the call wins,
@@ -171,7 +171,7 @@ Changes apply in order, then all land or none do. CLI JSON is `{"changes": [...]
   to the room `sailfork sandbox hosts --org ORG` shows free: a request bigger than that queues. Hosted compute
   on the included allowance stops at 8 running vCPUs, so ask for 4 or fewer unless a measured build needs more: a
   machine of 8 holds the whole allowance and the next one waits `queued (policy)`. Once billing starts, a Free account
-  has no hosted compute: its requests answer `plan_required` unless it has a Sandbox host of its own.
+  past its included minutes is answered `plan_required` unless it has a Sandbox host of its own.
 - In a `rust:1` sandbox whose image lacks the toolchain the repository pins, the first `cargo` call installs it with
   rustup. Let that call finish before starting a second one; two installs at once fail with `detected conflict`.
 
@@ -185,8 +185,8 @@ each way around that on the call costs time again on every machine.
   only places an install is kept or redone for you.
 - `--image`, `--cpus` or `--memory` that the live machine does not match replaces it. Alternating two images (a build
   image, then Playwright) replaces the machine on each switch.
-- Commit formatters and checks run in the worktree's machine. In an image without the toolchain they exit 127, and the
-  commit goes in unformatted (`formatNote`).
+- Commit formatters and checks run in the worktree's machine. In an image without the toolchain they exit 127: a
+  formatter lets the commit in unformatted (`formatNote`), a check refuses it.
 - A machine sized by guess is usually too big: 8 vCPUs is all of the included allowance, so a second worktree, a
   browser pass or another session queues behind it.
 
@@ -226,6 +226,6 @@ example `CARGO_HOME=/work/target/.cargo`), where the next machine finds them.
 
 Files up to 64 MiB. A read takes up to 100 files; a batch or patch touches up to 100,000. Grep answers from the search
 index on big repositories, which leaves out vendored folders, generated files and files over 1 MiB (`--full`, MCP
-`full`, reads every file); it skips binary files and files over 16 MiB and returns up to `limit` (default 200, at most
-2000, context at most 20 lines). `sf wt grep` and `sf wt find` with no match exit 1. `wt intend` takes up to 50
+`full`, reads every file); it skips binary files and files over 16 MiB and returns up to `limit` (default 50,
+at most 2000, context at most 20 lines). `sf wt grep` and `sf wt find` with no match exit 1. `wt intend` takes up to 50
 symbols. A family of forks holds at most 24 worktrees.
