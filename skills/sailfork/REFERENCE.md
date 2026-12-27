@@ -152,7 +152,7 @@ Retrying the same call, or another route to the same change, never works for the
   `--stdin-file`. `sandbox cat ID PATH`, `sandbox put ID LOCAL REMOTE --mode 755` (16 MiB), `sandbox extend ID MIN`,
   `sandbox checkout ID --ref R` (keeps `node_modules` and `target/`).
 - `sandbox service start ID --name N --command C [--cwd --env JSON]`: restarted on a crash (1 to 30 s backoff,
-  `failed` after five quick exits); starting the name again restarts it. `sandbox ps ID`, `sandbox kill ID --pid
+  `failed` on the sixth quick exit in a row); starting the name again restarts it. `sandbox ps ID`, `sandbox kill ID --pid
   P|--port N`.
 - `sandbox expose ID PORT --minutes M` (1 to 480) prints a check token once (header `X-Sailfork-Preview-Check`); three
   links per sandbox; can be held for a person. `sandbox previews ID`, `sandbox unexpose ID PREVIEW`.
