@@ -51,9 +51,9 @@ with the toolset `bash`, `ast_rewrite`, `lsp_rename`).
 - **Coordinate:** `intend ID NAME...`, `fork ID`, `scope ID --add PATH...` (widens the live worktree's scope; never
   shrinks it; its holder or an admin).
 - **Run:** `test` (`--affected`, `--compare`, `--changes`, `--save`, `--output`, `--env`, `--sparse`), `preview`.
-- **Finish:** `review` (`--full`), `review-submit`, `review-resolve ID --finding N --text WHY` (clears a finding;
-  under `independent` review your own clearing never counts), `commit`, `pr`, `ship`, `stop ID --yes` (`--reason`,
-  `--delete-branch`).
+- **Finish:** `review` (`--full`), `review-submit`, `review-resolve ID --finding N --outcome
+  fixed|not_a_bug|wont_fix --text WHY` (clears a finding and resolves its thread; under `independent` review your own
+  clearing never counts), `commit`, `pr`, `ship`, `stop ID --yes` (`--reason`, `--delete-branch`).
 
 ## Edit shapes
 

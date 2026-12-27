@@ -77,10 +77,15 @@ Silence alone is no reason to restart a command. Check the final exit code.
    `team:SLUG` for a team; a draft asks nobody until `pr ready`). Approvals count by account: an agent on the author's account is a
    self-review, which never counts toward required approvals. Any later push makes a review stale.
 5. **Answer review.** `wait pr N --review` in the background; `pr feedback N` lists open threads with their code.
-   Reply `pr comment N --reply-to THREAD --body ...`, fix, `pr thread resolve --mine`. Reviewing another's: `pr diff
-   N`, then one `pr review N --approve --commit SHA` or `--request-changes --body SUMMARY --comments FILE` (MCP
-   `pull.review`). FILE is a JSON array with one entry per finding, `{"path", "quote", "body"}`: `quote` is the code it
+   When `touchedBy` names the first later commit that changed the code, read that diff before resolving the thread.
+   Reply `pr comment N --reply-to THREAD --body ...`, fix, then say what became of each finding: `pr thread
+   resolve THREAD --outcome fixed|not_a_bug|wont_fix --reason WHY` (MCP `pull.resolve`; `--mine` for every thread you
+   answered last). A point left for later: `pr thread issue THREAD -n N` files it and names the issue in the thread.
+   Reviewing another's: `pr diff N` (`--since-review` after a first round), then one `pr review N --approve --commit SHA` or `--request-changes --body SUMMARY
+   --comments FILE` (MCP `pull.review`). FILE is a JSON array with one entry per finding, `{"path", "quote", "body"}`: `quote` is the code it
    is about, copied from the file, and Sailfork selects it. Never put findings in the summary or a loose comment.
+   Repeat `--read PATH` for each file you read (MCP `read` array). These paths are claimed. Worktree reviews record
+   the files Sailfork served you. Check `pr view N` for changed files no list covers.
 6. **Merge, only when asked.** `pr merge N --auto` merges once checks pass, keeping the reviewed head, as the person
    who set it; with a merge queue a direct merge is refused and `--auto` queues it (`queue status`). A token never
    merges past the queue or a code owner (`bypass_needs_person`). A refused merge lists every unmet rule in one

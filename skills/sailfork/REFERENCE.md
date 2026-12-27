@@ -329,7 +329,8 @@ An MCP tool or action takes the same fields as its command's flags.
 | `label.list`, `label.create`, `label.update`, `label.delete` | `label list`, `label create`, `label edit`, `label delete` |
 | `milestone.list`, `milestone.create`, `milestone.update`, `milestone.delete` | `milestone list`, `milestone create`, `milestone edit`, `milestone delete` |
 | `pull.list`, `pull.get`, `pull.diff`, `pull.checks` | `pr list`, `pr view`, `pr diff`, `pr checks` |
-| `pull.create`, `pull.update`, `pull.review`, `pull.comment`, `pull.feedback`, `pull.resolve`, `pull.merge` | `pr create`, `pr edit`, `pr review`, `pr comment`, `pr feedback`, `pr thread resolve`, `pr merge` |
+| `pull.create`, `pull.update`, `pull.review`, `pull.comment`, `pull.feedback`, `pull.resolve`, `pull.thread_issue`, `pull.merge` | `pr create`, `pr edit`, `pr review`, `pr comment`, `pr feedback`, `pr thread resolve`, `pr thread issue`, `pr merge` |
+| `pull.react`, `pull.unreact` | `pr react N +1 --thread THREAD --index 0 --at TIME`, add `--remove` to take it back. Copy the comment’s exact `at` from `pr threads N --json`. |
 | `pull.update_branch`, `pull.conflicts`, `pull.resolve_conflicts` | `pr update-branch`, `pr conflicts`, `pr resolve` |
 | `ci.runs`, `ci.failures`, `ci.logs`, `ci.open` | `ci list`, `ci failures`, `ci logs`, `ci open` |
 | `ci.tests`, `ci.pull_tests`, `ci.test`, `ci.suspects` | `ci tests`, `ci pull-tests`, `ci test`, `ci suspects` |
