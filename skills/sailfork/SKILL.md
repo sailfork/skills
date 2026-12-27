@@ -78,7 +78,9 @@ Silence alone is no reason to restart a command. Check the final exit code.
    self-review, which never counts toward required approvals. Any later push makes a review stale.
 5. **Answer review.** `wait pr N --review` in the background; `pr feedback N` lists open threads with their code.
    Reply `pr comment N --reply-to THREAD --body ...`, fix, `pr thread resolve --mine`. Reviewing another's: `pr diff
-   N`, then `pr review N --approve` or `--request-changes --body ... --inline PATH:LINE:TEXT`.
+   N`, then one `pr review N --approve --commit SHA` or `--request-changes --body SUMMARY --comments FILE` (MCP
+   `pull.review`). FILE is a JSON array with one entry per finding, `{"path", "quote", "body"}`: `quote` is the code it
+   is about, copied from the file, and Sailfork selects it. Never put findings in the summary or a loose comment.
 6. **Merge, only when asked.** `pr merge N --auto` merges once checks pass, keeping the reviewed head, as the person
    who set it; with a merge queue a direct merge is refused and `--auto` queues it (`queue status`). A token never
    merges past the queue or a code owner (`bypass_needs_person`). A refused merge lists every unmet rule in one
