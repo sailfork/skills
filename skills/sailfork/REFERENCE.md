@@ -115,7 +115,7 @@ Retrying the same call, or another route to the same change, never works for the
   room yet it answers the sandbox id and has run nothing, so `sandbox exec` once it starts. `ci tests ID` lists
   the tests that disappeared, got skipped or started failing against the base; `ci test --name N` shows one test's history
   and whether it is flaky; `ci suspects ID` names the merges a red default branch could blame.
-- `ci run WORKFLOW --ref R -f key=value` starts a `workflow_dispatch` workflow (`--json` gives the id for `wait run`).
+- `ci run WORKFLOW --ref R -f key=value` starts a `workflow_dispatch` workflow (`--json` gives the id for `wait run`). `run start ISSUE` starts a cloud run; `run` or `run list` finds it, `run view ID --watch` follows it, `run attach ID` joins its terminal, and `run stop ID` ends it. `wait run r-... --needs-person` returns when it needs an answer or sign-in.
 - `ci artifacts ID --download NAME -o PATH`; `ci caches --key PREFIX --ref R`, `ci caches delete ID|--all --yes`.
 - `ci secret set NAME --value -`: `--environment NAME` limits it to jobs declaring it, on default-branch runs and tags
   on a default-branch commit; `--org ORG` or `--user` with `--scope all|private|selected` and `--select OWNER/NAME`

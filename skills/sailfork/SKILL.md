@@ -29,7 +29,7 @@ Silence alone is no reason to restart a command. Check the final exit code.
 ## Rules
 
 - **Wait, never poll.** Block once in a background shell instead of re-running `pr view`, `ci view` or `issue view`:
-  `sailfork wait pr N --checks|--review|--merged|--conflicts|--push`, `wait run ID`, `wait issue N --state done`,
+  `sailfork wait pr N --checks|--review|--merged|--conflicts|--push`, `wait run ID` (CI or cloud run; `--needs-person` for a cloud run), `wait issue N --state done`,
   `wait held ID`, `wait worktree ID --state editing`, or `events --follow --pr N|--issue N --json` (resume with
   `--since CURSOR`; `events subscription create NAME` keeps the cursor across sessions). Exit 0 met, 1 failed, 12
   timed out (run it again). Over MCP use `wait` (`kind`: pr_checks, pr_merged, pr_review, pr_conflicts, pr_push, run,
