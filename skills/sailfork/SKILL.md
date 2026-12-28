@@ -58,10 +58,13 @@ Silence alone is no reason to restart a command. Check the final exit code.
 
 ## Steps
 
-1. **Find the code** without a clone: `search code QUERY` (`--mode name|text|semantic|hybrid`: a one-identifier query
-   leads with its definitions, then uses by function; an empty answer carries `suggestions`; `semantic` and `hybrid`
-   work only where an admin ran `search semantic-index on`), `search symbols NAME` (definitions), `repo refs NAME`
-   (every use), `search tests NAME` (tests that cover a symbol, each with its run command), `repo cat PATH --ref R`
+1. **Find the code** without a clone. Run `sf search code NAME` (MCP `search_code`) for an identifier. Name mode
+   lists definitions before uses. Use `sf search symbols NAME` for definitions and `sf repo refs NAME` for callers
+   and other uses. For uncommitted edits, run `sf wt grep ID PATTERN` in the worktree. For committed text, use
+   `sf search code --mode text NAME` for plain lines or `sf search code --regex 'load_[a-z]+'` for a pattern.
+   Check suggestions on a miss. If coverage is incomplete, narrow the path or retry before assuming code is absent.
+   Modes `semantic` and `hybrid` work only where an admin ran `search semantic-index on`. Other tools:
+   `search tests NAME` (tests that cover a symbol, each with its run command), `repo cat PATH --ref R`
    (`--outline` for its definitions, `--symbol NAME` for one), `repo log --path P`, `repo compare BASE HEAD`. Before
    touching files, `issue related --paths P --query Q` shows what earlier work decided and tried there, and `inflight touching NAME`
    which open work already changes it. Done when you have read every region you change and its callers.
