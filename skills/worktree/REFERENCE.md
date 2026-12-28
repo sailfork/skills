@@ -48,6 +48,10 @@ with the toolset `bash`, `ast_rewrite`, `lsp_rename`).
   --file F` or `apply --patch F` (same as `apply-patch`), `bash SCRIPT` (no build; `--dry-run`), `ast-rewrite` and
   `lsp-rename` (both a dry run until `--apply`), `put PATHS --to PREFIX` (local files up), `sync ID [DIR] --open
   zed|code` (a local folder kept in step both ways: a save in the editor changes the worktree).
+- **Your person's own clone:** `attach` in a clone keeps it on Sailfork as they work, read by them alone; there `test`,
+  `fork --share`, `ship -m` and `pull FORK` take no id and save first. `attached` lists them, `attach --take ID` moves one
+  to this machine or into a new clone of a deleted one, `detach` ends it. An `a-` id is held by that folder: edit the files there, or edit a fork
+  (MCP: `worktree` with action `attached`, `attached_diff` or `attached_fork`, which needs `share: true`).
 - **Coordinate:** `intend ID NAME...`, `fork ID`, `scope ID --add PATH...` (widens the live worktree's scope; never
   shrinks it; its holder or an admin).
 - **Run:** `test` (`--affected`, `--compare`, `--changes`, `--save`, `--output`, `--env`, `--sparse`), `preview`.
