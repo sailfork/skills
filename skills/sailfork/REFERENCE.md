@@ -335,6 +335,7 @@ An MCP tool or action takes the same fields as its command's flags.
 | `ci.runs`, `ci.failures`, `ci.logs`, `ci.open` | `ci list`, `ci failures`, `ci logs`, `ci open` |
 | `ci.tests`, `ci.pull_tests`, `ci.test`, `ci.suspects` | `ci tests`, `ci pull-tests`, `ci test`, `ci suspects` |
 | `ci.pull_unopened` | `ci pull-unopened` |
+| `ci.pull_coverage` | `ci pull-coverage` |
 | `search_code`, `repo.symbols`, `repo.symbol_refs`, `issue.search` | `search code`, `search symbols`, `repo refs`, `search issues` / `search prs` |
 | `repo.tests` | `search tests` |
 | `repo.semantic_index`, `repo.semantic_index_update` | `search semantic-index` |
