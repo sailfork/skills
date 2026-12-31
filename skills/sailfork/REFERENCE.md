@@ -95,7 +95,7 @@ Retrying the same call, or another route to the same change, never works for the
 - `pr standing N` says whether each passing check still holds on the tree that would land.
 - Stacks: after the bottom merges, its branch is deleted and the next retargets; one that does not carry over cleanly
   needs `pr edit N --base B`. A push to any level, or closing one, cancels a pending stack merge.
-- `pr revert N [--also M]` opens one revert pull request (`repo:write` is enough); 409 when later changes touch the
+- `pr revert N [--also M] --yes` opens one revert pull request (`repo:write` is enough); 409 when later changes touch the
   same files. `undo` cannot reverse a merge the base moved past: use `pr revert`.
 - `pr github send N` opens it on a push-mirrored GitHub repository; the body gets a footer (`mirror pulls edit`).
 - `attachment upload PATH...` prints one `![name](url)` per file; `--sandbox ID` takes the files from a sandbox.
@@ -138,7 +138,7 @@ Retrying the same call, or another route to the same change, never works for the
   status`, `env log PATH`.
 - An agent needs names, not values: `env keys`; `env run -- CMD` puts values in the process only; `env set KEY=-`.
 - A new device waits for an owner: `env devices` shows its code, `env approve CODE`, `env grant HANDLE`, `env remove
-  HANDLE|DEVICE` (re-encrypts without them); `env export DIR` writes what the `age` tool reads.
+  HANDLE|DEVICE --yes` (re-encrypts without them); `env export DIR` writes what the `age` tool reads.
 
 **Sandboxes (`sandbox`, `sb`)**
 - `sandbox create`: `--image`, `--cpus`, `--memory MB` (with both left out, it starts small and grows with use),
@@ -228,7 +228,7 @@ also after Ctrl-C. After `SIGKILL` the key stays live until its end time.
 | `--machine-minutes N` (each UTC day, its helpers included) | No machines, for a helper too; at most its parent's |
 | `--for` (`2h`, an RFC 3339 time or `YYYY-MM-DD`; at most 30 days) | 8 hours; a helper, its parent's end |
 
-- `agent list` shows your live agents, or for an agent itself and its helpers. `agent remove NAME|ID` also removes the
+- `agent list` shows your live agents, or for an agent itself and its helpers. `agent remove NAME|ID --yes` also removes the
   agent's helpers. An organization's owner adds `--org ORG` to both, and can remove an agent whose repositories all
   belong to the organization.
 - With machine minutes an agent runs `worktree test`, and runs in and reads the sandboxes it started; it ends one with
@@ -267,8 +267,8 @@ shows it. The public version is https://sailfork.com/docs/mirrors.md.
    nothing about the files. Unsure: `mirror import MIRROR REF` makes `<host>-diverged/REF` here; compare its files
    with the matching commit, then `branch delete` it.
 4. Keep the other side's work: merge the imported branch, and the next run fast-forwards. Drop it:
-   `mirror overwrite MIRROR REF --dry-run`, show the user what goes, and run it with `--confirm REPO` **only after they
-   say yes to that overwrite**: it is a force-push to another host.
+   `mirror overwrite MIRROR REF --dry-run`, show the user what goes, and run it with `--confirm REPO --yes` **only after
+   they say yes to that overwrite**: it is a force-push to another host.
 5. Before an overwrite to GitHub, or the first push that carries `.github/workflows`, ask the user whether GitHub
    Actions is off there. If it is on, a push to `main` can start deploy and release workflows on GitHub as well.
 6. Done when `mirror list` says `synced` and `mirror held MIRROR` is empty. To go back: `mirror overwritten MIRROR`,

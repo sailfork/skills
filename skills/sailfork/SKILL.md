@@ -50,7 +50,7 @@ Silence alone is no reason to restart a command. Check the final exit code.
 - Commands that destroy something take `--dry-run` first and need `--yes`: deletes of repositories, branches, tokens,
   keys, labels, milestones, notes, releases, secrets, caches, mirrors and sandboxes, plus `sandbox stop`, `ci cancel`,
   `worktree stop` and `migrate cancel|switch`. `mirror overwrite` force-pushes to another host: only after the user says
-  yes to it, with `--confirm REPO` ([`REFERENCE.md`](REFERENCE.md), Fix a stuck mirror). `repo delete` only schedules
+  yes to it, with `--confirm REPO --yes` ([`REFERENCE.md`](REFERENCE.md), Fix a stuck mirror). `repo delete` only schedules
   deletion for 14 days (`repo restore`).
 - A wrong comment, label, status change, close, merge (while the base has not moved), deleted branch or file, or
   created token: `sailfork undo --list`, `undo --dry-run`, `undo --yes`, within 24 hours, once.
@@ -142,7 +142,7 @@ An agent can run on a key of its own, with named repositories and branches and a
   ends with it. No MCP tool starts one.
 - **Machines:** an agent's key runs `worktree test` only when its person gave it `--machine-minutes` (`machineMinutes`
   in `agent list`). On 429 `agent_limit` wait for the time it names or tell your person; do not start another agent.
-- **List and remove:** `agent list`, `agent remove NAME` (MCP `account.agent_list`, `account.agent_remove`).
+- **List and remove:** `agent list`, `agent remove NAME --yes` (MCP `account.agent_list`, `account.agent_remove`).
 - **A key reads and writes only its repositories and moves only its branches.** It cannot make tokens or change
   settings, and an agent cannot merge; ask the person who started it. With path limits, pushes, commits and
   worktree writes that change any other path are refused, and so is a worktree fork.
