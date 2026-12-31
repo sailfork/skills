@@ -74,7 +74,7 @@ Silence alone is no reason to restart a command. Check the final exit code.
    write. Rename: `mv`; take back: `restore`. Across many files by syntax: `ast-rewrite`; a symbol rename:
    `lsp-rename`; a script: `sf wt bash ID '<script>'` (sed, awk, rg, jq, yq, git and `sg -p PATTERN -l LANG` answer
    with no machine; one that calls python3, node or another real program runs in your machine on the worktree, up
-   to 60 s). Dry-run anything that spans files or uses a regex. After a mistaken write, `sailfork undo` (24 hours)
+   to 60 s). Dry-run anything that spans files or uses a regex. After a mistaken write, `sailfork undo` (7 days)
    beats rewriting by hand.
    Write an `ask` path alone, outside any batch: it comes back held (202, CLI exit 11), not failed; carry on and tell
    the user; `sailfork wait worktree ID --state editing` returns once a person decides. Two approaches worth comparing:
