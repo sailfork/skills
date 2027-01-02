@@ -10,7 +10,7 @@ is cloned. Reach it through the `worktree_*` MCP tools or `sailfork worktree` (`
 worktree is the only copy you work on: reads, searches, edits and tests all go through it (or through `repo` and
 `search` before one is open), and a clone that happens to sit on the machine stays untouched.
 `sf wt <command> --help` has the flags, the MCP tools carry their own schemas (both match the server you talk to, so
-believe them over this text; https://sailfork.com/docs/caissons.md is the current guide), and [REFERENCE.md](REFERENCE.md) has
+believe them over this text; https://sailfork.com/docs/worktrees.md is the current guide), and [REFERENCE.md](REFERENCE.md) has
 the edit and batch shapes, every server answer and how sandboxes behave. On the CLI, one `sailfork` command per call,
 with `-R owner/repo` instead of `cd`.
 

@@ -108,8 +108,8 @@ Silence alone is no reason to restart a command. Check the final exit code.
 
 ## Track the work live
 
-People follow an agent on the issue timeline, the pull request and the repository's Agents page
-(`/<owner>/<repo>/agents`: every live agent with its issue, worktree and what waits on a person). Issue status follows
+People follow an agent on the issue timeline, the pull request and the repository's Worktrees page
+(`/<owner>/<repo>/worktrees`: every live agent with its issue, worktree and what waits on a person). Issue status follows
 the work; never set it by hand.
 
 | Moment | Command |
